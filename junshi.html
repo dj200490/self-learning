@@ -1,0 +1,880 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>军事课刷题网址版</title>
+    <style>
+      :root {
+        color-scheme: light dark;
+        --bg: #edf0e8;
+        --card: #ffffff;
+        --card-2: #f6f8f2;
+        --text: #1d2619;
+        --dim: #5d6a55;
+        --border: #d5dcc9;
+        --accent: #3e5c26;
+        --accent-strong: #2e4719;
+        --on-accent: #ffffff;
+        --accent-tint: #e4edd6;
+        --good: #1c7a38;
+        --good-tint: #e0f2e2;
+        --bad: #b3261e;
+        --bad-tint: #fbe7e4;
+        --warn: #8a5f00;
+        --warn-tint: #fbf0cd;
+        --shadow: 0 10px 30px rgba(38, 54, 24, 0.10);
+        --radius: 16px;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #131711;
+          --card: #1e251b;
+          --card-2: #252e20;
+          --text: #e9efe1;
+          --dim: #a9b79d;
+          --border: #3a4633;
+          --accent: #a9cb84;
+          --accent-strong: #c2dfa2;
+          --on-accent: #1c2a10;
+          --accent-tint: #2c3a22;
+          --good: #6fce8b;
+          --good-tint: #1f3a27;
+          --bad: #ff9d94;
+          --bad-tint: #472622;
+          --warn: #f0c75e;
+          --warn-tint: #423713;
+          --shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+        }
+      }
+      * { box-sizing: border-box; }
+      html { -webkit-text-size-adjust: 100%; }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--text);
+        font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+        line-height: 1.55;
+        padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
+      }
+      button { font: inherit; cursor: pointer; color: inherit; }
+      button:disabled { cursor: not-allowed; opacity: 0.45; }
+      button:focus-visible, textarea:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+      .wrap { max-width: 780px; margin: 0 auto; padding: 20px 16px 40px; }
+      .serif { font-family: "Songti SC", "STSong", "SimSun", "Noto Serif CJK SC", serif; }
+      [hidden] { display: none !important; }
+
+      /* ---------- setup ---------- */
+      .head h1 { margin: 4px 0 6px; font-size: 30px; line-height: 1.25; letter-spacing: 0.01em; }
+      .head .sub { margin: 0; color: var(--dim); font-size: 15px; }
+      .notice {
+        margin-top: 16px; padding: 13px 15px; border-radius: var(--radius);
+        background: var(--warn-tint); color: var(--text); font-size: 14.5px;
+        border: 1px solid var(--border);
+      }
+      .notice strong { color: var(--warn); }
+      .panel {
+        margin-top: 16px; background: var(--card); border: 1px solid var(--border);
+        border-radius: var(--radius); padding: 18px 16px; box-shadow: var(--shadow);
+      }
+      .panel h2 { margin: 0 0 12px; font-size: 16px; }
+      .panel + .panel { margin-top: 14px; }
+      .chips { display: flex; flex-wrap: wrap; gap: 9px; }
+      .chip {
+        min-height: 48px; padding: 8px 14px; border-radius: 999px;
+        border: 1.5px solid var(--border); background: var(--card-2);
+        font-size: 15px; display: inline-flex; align-items: center; gap: 7px;
+      }
+      .chip .cnt { font-size: 12.5px; color: var(--dim); font-variant-numeric: tabular-nums; }
+      .chip[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--on-accent); font-weight: 600; }
+      .chip[aria-pressed="true"] .cnt { color: var(--on-accent); opacity: 0.8; }
+      .seg { display: flex; gap: 9px; }
+      .seg .chip { flex: 1; justify-content: center; border-radius: 12px; }
+      .startbar { margin-top: 20px; }
+      .summary { text-align: center; color: var(--dim); font-size: 14.5px; margin: 0 0 10px; }
+      .summary strong { color: var(--text); }
+      .btn-primary {
+        display: block; width: 100%; min-height: 58px; border: none; border-radius: 14px;
+        background: var(--accent); color: var(--on-accent); font-size: 18px; font-weight: 700;
+        padding: 14px 18px;
+      }
+      .btn-primary:active { background: var(--accent-strong); }
+      .foot { margin-top: 18px; color: var(--dim); font-size: 13.5px; }
+      .foot p { margin: 6px 0; }
+
+      /* ---------- quiz ---------- */
+      .quiz-top { display: flex; align-items: center; gap: 10px; }
+      .btn-ghost {
+        min-height: 44px; padding: 8px 14px; border-radius: 999px;
+        border: 1.5px solid var(--border); background: var(--card); font-size: 14.5px;
+        display: inline-flex; align-items: center; gap: 6px; white-space: nowrap;
+      }
+      .quiz-scope { min-width: 0; flex: 1; }
+      .quiz-scope .t { font-weight: 700; font-size: 16px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      .quiz-scope .s { color: var(--dim); font-size: 13px; font-variant-numeric: tabular-nums; }
+      .progress { height: 8px; border-radius: 999px; background: var(--accent-tint); margin: 14px 0 16px; overflow: hidden; }
+      .progress > div { height: 100%; width: 0; background: var(--accent); border-radius: 999px; transition: width 0.25s ease; }
+      @media (prefers-reduced-motion: reduce) { .progress > div { transition: none; } }
+      .qcard {
+        background: var(--card); border: 1px solid var(--border); border-radius: var(--radius);
+        padding: 20px 18px; box-shadow: var(--shadow);
+      }
+      .qmeta { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; color: var(--dim); font-size: 13.5px; }
+      .badge {
+        font-size: 12.5px; font-weight: 700; padding: 2px 9px; border-radius: 999px;
+        background: var(--warn-tint); color: var(--warn);
+      }
+      .badge.type { background: var(--accent-tint); color: var(--accent-strong); }
+      @media (prefers-color-scheme: dark) { .badge.type { color: var(--accent-strong); } }
+      .stem { margin: 12px 0 0; font-size: 19px; line-height: 1.65; font-weight: 600; white-space: pre-wrap; word-break: break-word; }
+      .hint { margin: 10px 0 0; color: var(--dim); font-size: 14px; }
+      .options { margin-top: 16px; display: flex; flex-direction: column; gap: 11px; }
+      .option {
+        display: flex; align-items: flex-start; gap: 12px; text-align: left; width: 100%;
+        min-height: 56px; padding: 13px 14px; border-radius: 13px;
+        border: 1.5px solid var(--border); background: var(--card-2); font-size: 16.5px; line-height: 1.5;
+      }
+      .option .letter {
+        flex: 0 0 auto; width: 30px; height: 30px; border-radius: 50%;
+        border: 2px solid var(--border); color: var(--dim);
+        display: flex; align-items: center; justify-content: center;
+        font-size: 14px; font-weight: 700; margin-top: 1px;
+      }
+      .option .otext { flex: 1; min-width: 0; word-break: break-word; }
+      .option .mark { flex: 0 0 auto; font-weight: 800; margin-top: 2px; }
+      .option:disabled { opacity: 1; cursor: default; }
+      .option.sel { border-color: var(--accent); background: var(--accent-tint); }
+      .option.sel .letter { border-color: var(--accent); background: var(--accent); color: var(--on-accent); }
+      .option.right { border-color: var(--good); background: var(--good-tint); }
+      .option.right .letter { border-color: var(--good); background: var(--good); color: #fff; }
+      .option.right .mark { color: var(--good); }
+      .option.wrong { border-color: var(--bad); background: var(--bad-tint); }
+      .option.wrong .letter { border-color: var(--bad); background: var(--bad); color: #fff; }
+      .option.wrong .mark { color: var(--bad); }
+      .tfrow { margin-top: 16px; display: flex; gap: 11px; }
+      .tfrow .option { flex: 1; justify-content: center; align-items: center; font-size: 18px; font-weight: 700; min-height: 64px; }
+      textarea.answer-input {
+        margin-top: 16px; width: 100%; min-height: 110px; resize: vertical;
+        border: 1.5px solid var(--border); border-radius: 13px; background: var(--card-2);
+        color: var(--text); font: inherit; font-size: 16px; padding: 12px 14px; line-height: 1.6;
+      }
+      .actions { margin-top: 18px; display: flex; flex-direction: column; gap: 11px; }
+      .btn-row { display: flex; gap: 11px; }
+      .btn-row > button { flex: 1; }
+      .btn-self {
+        min-height: 56px; border-radius: 13px; font-size: 16.5px; font-weight: 700;
+        border: 1.5px solid var(--border); background: var(--card-2); padding: 12px;
+      }
+      .btn-self.good { border-color: var(--good); color: var(--good); }
+      .btn-self.bad { border-color: var(--bad); color: var(--bad); }
+      .btn-self.good[aria-pressed="true"] { background: var(--good); color: #fff; }
+      .btn-self.bad[aria-pressed="true"] { background: var(--bad); color: #fff; }
+      .feedback { margin-top: 18px; border-top: 1px dashed var(--border); padding-top: 16px; }
+      .verdict { font-size: 18px; font-weight: 800; margin: 0 0 8px; }
+      .verdict.ok { color: var(--good); }
+      .verdict.no { color: var(--bad); }
+      .answer-box {
+        background: var(--card-2); border: 1px solid var(--border); border-radius: 13px;
+        padding: 13px 15px; font-size: 16px; line-height: 1.7; white-space: pre-wrap; word-break: break-word;
+      }
+      .answer-box .lab { display: block; font-size: 13px; font-weight: 700; color: var(--dim); margin-bottom: 4px; }
+      .expl { margin-top: 14px; }
+      .expl h3 { margin: 0 0 8px; font-size: 15px; }
+      .expl .block { margin: 0 0 10px; font-size: 15.5px; line-height: 1.7; white-space: pre-wrap; word-break: break-word; }
+      .expl .block .lab {
+        display: inline-block; font-size: 12.5px; font-weight: 700; padding: 1px 8px;
+        border-radius: 999px; background: var(--accent-tint); color: var(--accent-strong); margin-right: 7px;
+        vertical-align: 1px;
+      }
+      .expl .block .lab.warn { background: var(--warn-tint); color: var(--warn); }
+      .expl .none, .expl .ai-note { color: var(--dim); font-size: 13.5px; }
+      .selfgrade-lab { margin: 16px 0 10px; font-weight: 700; font-size: 15.5px; }
+
+      .bottombar {
+        position: sticky; bottom: 0; margin-top: 16px;
+        display: flex; gap: 10px; padding: 10px 0 calc(10px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
+        background: linear-gradient(to top, var(--bg) 78%, transparent);
+      }
+      .bottombar button {
+        flex: 1; min-height: 54px; border-radius: 13px; font-size: 16px; font-weight: 700;
+        border: 1.5px solid var(--border); background: var(--card); padding: 10px 6px;
+      }
+      .bottombar button.mid { background: var(--accent-tint); border-color: var(--accent); color: var(--accent-strong); }
+
+      /* ---------- result ---------- */
+      .statgrid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-top: 16px; }
+      .stat {
+        background: var(--card); border: 1px solid var(--border); border-radius: var(--radius);
+        padding: 14px 6px; text-align: center;
+      }
+      .stat .n { font-size: 26px; font-weight: 800; font-variant-numeric: tabular-nums; line-height: 1.2; }
+      .stat .l { color: var(--dim); font-size: 13px; margin-top: 2px; }
+      .stat.good .n { color: var(--good); }
+      .stat.bad .n { color: var(--bad); }
+      .wronglist { margin-top: 14px; display: flex; flex-direction: column; gap: 10px; }
+      .wrongitem {
+        text-align: left; width: 100%; background: var(--card); border: 1px solid var(--border);
+        border-radius: 13px; padding: 13px 15px; font-size: 15px; line-height: 1.6; min-height: 52px;
+      }
+      .wrongitem .meta { color: var(--dim); font-size: 12.5px; display: block; margin-bottom: 3px; }
+      .wrongitem .ans { color: var(--good); font-weight: 600; display: block; margin-top: 4px; }
+
+      /* ---------- sheet / modal ---------- */
+      .overlay {
+        position: fixed; inset: 0; background: rgba(10, 14, 8, 0.55); z-index: 50;
+        display: flex; align-items: flex-end; justify-content: center;
+      }
+      .sheet {
+        background: var(--card); color: var(--text); width: 100%; max-width: 780px;
+        border-radius: 20px 20px 0 0; padding: 18px 16px calc(18px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
+        max-height: 86vh; display: flex; flex-direction: column;
+      }
+      @media (min-width: 700px) {
+        .overlay { align-items: center; padding: 24px; }
+        .sheet { border-radius: 20px; }
+      }
+      .sheet h2 { margin: 0 0 6px; font-size: 18px; }
+      .sheet .legend { display: flex; flex-wrap: wrap; gap: 14px; color: var(--dim); font-size: 13px; margin-bottom: 12px; }
+      .dot { display: inline-block; width: 12px; height: 12px; border-radius: 4px; vertical-align: -1px; margin-right: 5px; border: 1.5px solid var(--border); background: var(--card-2); }
+      .dot.good { background: var(--good); border-color: var(--good); }
+      .dot.bad { background: var(--bad); border-color: var(--bad); }
+      .dot.seen { background: var(--warn-tint); border-color: var(--warn); }
+      .cardgrid {
+        overflow-y: auto; display: grid; grid-template-columns: repeat(auto-fill, minmax(48px, 1fr));
+        gap: 9px; padding: 2px; -webkit-overflow-scrolling: touch;
+      }
+      .cardgrid button {
+        min-height: 48px; border-radius: 11px; border: 1.5px solid var(--border);
+        background: var(--card-2); font-size: 15px; font-weight: 600; font-variant-numeric: tabular-nums;
+      }
+      .cardgrid button.good { background: var(--good); border-color: var(--good); color: #fff; }
+      .cardgrid button.bad { background: var(--bad); border-color: var(--bad); color: #fff; }
+      .cardgrid button.seen { background: var(--warn-tint); border-color: var(--warn); color: var(--warn); }
+      .cardgrid button.cur { outline: 3px solid var(--accent); outline-offset: 1px; }
+      .sheet .foot-btns { display: flex; gap: 10px; margin-top: 16px; }
+      .sheet .foot-btns button { flex: 1; min-height: 54px; border-radius: 13px; font-size: 16px; font-weight: 700; padding: 10px; }
+      .btn-plain { border: 1.5px solid var(--border); background: var(--card-2); }
+      .btn-danger { border: none; background: var(--bad); color: #fff; }
+      .sheet p.msg { margin: 4px 0 8px; color: var(--dim); font-size: 15px; line-height: 1.65; }
+    </style>
+  </head>
+  <body>
+    <main class="wrap">
+      <!-- ===== 设置 ===== -->
+      <section id="setupView">
+        <div class="head">
+          <h1 class="serif">军事课刷题</h1>
+          <p class="sub">《军事课教程》第六至十一章 + 新增题库 · 共 <span id="totalCount">513</span> 题</p>
+        </div>
+        <div class="notice" role="note">
+          <strong>网址版不保存进度。</strong>刷新或关闭页面后，本轮作答会重置；错题本、收藏和断点续刷请用原「军事课刷题」空间。本轮内题目不重复。
+        </div>
+
+        <div class="panel">
+          <h2>按章节</h2>
+          <div class="chips" id="chapterChips" role="group" aria-label="选择章节"></div>
+        </div>
+
+        <div class="panel">
+          <h2>按题型</h2>
+          <div class="chips" id="typeChips" role="group" aria-label="选择题型"></div>
+        </div>
+
+        <div class="panel">
+          <h2>出题顺序</h2>
+          <div class="seg" id="orderSeg" role="group" aria-label="出题顺序">
+            <button type="button" class="chip" data-order="seq" aria-pressed="true">顺序刷题</button>
+            <button type="button" class="chip" data-order="random" aria-pressed="false">随机刷题</button>
+          </div>
+          <h2 style="margin-top:18px">本轮题量</h2>
+          <div class="seg" id="countSeg" role="group" aria-label="本轮题量">
+            <button type="button" class="chip" data-count="all" aria-pressed="true">全部</button>
+            <button type="button" class="chip" data-count="20" aria-pressed="false">20 题</button>
+            <button type="button" class="chip" data-count="50" aria-pressed="false">50 题</button>
+          </div>
+        </div>
+
+        <noscript>
+          <div class="notice" role="alert">
+            <strong>页面脚本被浏览器拦截。</strong>请换用系统浏览器打开本链接，或在浏览器设置中允许 JavaScript 后刷新。
+          </div>
+        </noscript>
+        <div class="startbar">
+          <p class="summary" id="setupSummary">正在加载题库…若长时间停留在此，请刷新页面，或换用系统浏览器打开。</p>
+          <button type="button" class="btn-primary" id="startBtn" disabled>开始刷题</button>
+        </div>
+
+        <div class="foot">
+          <p>选择题、判断题提交后自动判分并显示答案与解析；填空、简答、论述看参考答案后自评。</p>
+          <p>标「答案待核实」的题目共 <span id="doubtfulCount">81</span> 题（源文件无答案表补拟、答案冲突或题干残缺等），请与任课教师课件对照。参考答案为复习整理，非出版社官方标准答案。</p>
+        </div>
+      </section>
+
+      <!-- ===== 刷题 ===== -->
+      <section id="quizView" hidden>
+        <div class="quiz-top">
+          <button type="button" class="btn-ghost" id="exitBtn">‹ 返回设置</button>
+          <div class="quiz-scope">
+            <div class="t" id="quizTitle"></div>
+            <div class="s" id="quizStats"></div>
+          </div>
+        </div>
+        <div class="progress" aria-hidden="true"><div id="progressFill"></div></div>
+        <div class="qcard" id="qcard"></div>
+        <nav class="bottombar" aria-label="题目导航">
+          <button type="button" id="prevBtn">上一题</button>
+          <button type="button" id="cardBtn" class="mid">答题卡</button>
+          <button type="button" id="nextBtn">下一题</button>
+        </nav>
+      </section>
+
+      <!-- ===== 结果 ===== -->
+      <section id="resultView" hidden>
+        <div class="head">
+          <h1 class="serif" style="font-size:26px">本轮结果</h1>
+          <p class="sub" id="resultScope"></p>
+        </div>
+        <div class="statgrid" id="statGrid"></div>
+        <p class="summary" id="resultNote" style="margin-top:14px"></p>
+        <div class="actions" id="resultActions"></div>
+        <div id="wrongWrap"></div>
+        <div class="foot">
+          <p>网址版不保存进度，刷新页面后本轮结果清空。</p>
+        </div>
+      </section>
+    </main>
+
+    <!-- ===== 答题卡 ===== -->
+    <div class="overlay" id="cardOverlay" hidden>
+      <div class="sheet" role="dialog" aria-modal="true" aria-label="答题卡">
+        <h2>答题卡</h2>
+        <div class="legend">
+          <span><span class="dot good"></span>答对</span>
+          <span><span class="dot bad"></span>答错</span>
+          <span><span class="dot seen"></span>已看答案未自评</span>
+          <span><span class="dot"></span>未答</span>
+        </div>
+        <div class="cardgrid" id="cardGrid"></div>
+        <div class="foot-btns">
+          <button type="button" class="btn-plain" id="cardCloseBtn">关闭</button>
+          <button type="button" class="btn-primary" id="cardResultBtn" style="width:auto">查看本轮结果</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== 退出确认 ===== -->
+    <div class="overlay" id="exitOverlay" hidden>
+      <div class="sheet" role="dialog" aria-modal="true" aria-label="退出本轮确认">
+        <h2>退出本轮？</h2>
+        <p class="msg">网址版不保存进度，退出后本轮作答将清空，无法恢复。</p>
+        <div class="foot-btns">
+          <button type="button" class="btn-plain" id="exitCancelBtn">继续刷题</button>
+          <button type="button" class="btn-danger" id="exitConfirmBtn">退出并清空</button>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      "use strict";
+      /* 题库数据：由原「军事课刷题」空间 513 题导出（题目/选项/答案/源解析/易错点/AI解析/答案待核实标记），不含个人进度。
+         字段：c 章节序号，t 题型，no 原题号，s 题干，o 选项，a 答案，e 源解析，n 易错点/核对提示，nl 提示标签，ai AI解析或存疑原因，d=1 答案待核实 */
+      var QUESTIONS = [{"c":6,"t":"fill","no":1,"s":"国防是国家为防备和抵抗侵略，制止武装颠覆和____，保卫国家的____、____、领土完整、安全和____所进行的军事及与军事有关的政治、经济、外交、科技、教育等方面的活动。","a":"分裂；主权；统一；发展利益。","n":"本题由同题库补全，非照片转写；答案采用现行法定表述。","nl":"易错点／核对提示","ai":"这是国防的法定定义，前半句讲要制止的对象，后半句讲要保卫的对象。武装颠覆常与分裂并列，故第一空填分裂；保卫对象按主权、统一、领土完整、安全和发展利益的固定顺序排列，故后三空依次填主权、统一、发展利益。记忆时抓住“制止颠覆分裂、保卫五项内容”的结构即可。"},{"c":6,"t":"fill","no":2,"s":"国防法，就是为了加强____，尤其是加强____建设，用法律形式确定并以国家强制手段保证其实施的行为规则的总称。","a":"国防建设；武装力量。","n":"本题由同题库补全，非照片转写。 【答案冲突】同题另一版（new2）另一版参考答案为「防务。」，与保留版表述差异较大，本题按保留版判分，待核实。","nl":"易错点／核对提示","ai":"【答案冲突】同题另一版（new2）另一版参考答案为「防务。」，与保留版表述差异较大，本题按保留版判分，待核实。","d":1},{"c":6,"t":"fill","no":3,"s":"2015年军队改革划设东部、南部、西部、北部战区和____。","a":"中部战区。","n":"本题由同题库补全，非照片转写。五大战区是东部、南部、西部、北部、中部战区。","nl":"易错点／核对提示","ai":"题干已列出东、南、西、北四个方位的战区，五大战区中尚未出现的是居于中央方位的战区，因此空处应填中部战区。记忆时按“东南西北中”的方位顺序背诵，既能补齐五项，也可避免漏掉居中的一项或与四周方位混淆。"},{"c":6,"t":"fill","no":4,"s":"中华人民共和国实行以____为主体的____与____相结合的兵役制度。","a":"志愿兵役；志愿兵役；义务兵役。","ai":"第一空填志愿兵役，表明现行制度的主体是志愿兵役；第二、三空依次填志愿兵役与义务兵役，表明制度构成是两者相结合，而非单一形式。记忆时注意主体与相结合的第一项相同，都是志愿兵役，义务兵役只作结合的另一部分，不要误填为以义务兵役为主体。"},{"c":6,"t":"fill","no":5,"s":"我国国防教育方针：全民参与、长期坚持、____。","a":"讲求实效。","ai":"国防教育方针强调三个层面：全民参与明确对象范围，长期坚持明确时间要求，讲求实效则明确效果导向，避免流于形式。记忆时可按“谁来参与—坚持多久—达到什么效果”的顺序串联，三者并列缺一不可。"},{"c":6,"t":"choice","no":1,"s":"当今世界各国国防类型有（　）。","a":"ABCD","o":["扩张型","自卫型","联盟型","中立型"],"e":"四种类型均属于常见的国防类型；我国属于自卫型国防。"},{"c":6,"t":"choice","no":2,"s":"我国武装力量的组成包括（　）。","a":"ACD","o":["中国人民解放军","预备役","中国人民武装警察部队","民兵"],"n":"预备役部队是中国人民解放军的组成部分，不宜与解放军、武警部队、民兵并列为第四大组成。","nl":"易错点／核对提示","ai":"易混点在于，预备役并非不属于武装力量，而是其归属已被解放军涵盖，不能在同一层级重复列出。题目问的是最高层级的并列组成，解放军、武装警察部队、民兵符合这一层级，故选ACD。记忆时先判断包含关系，再判断名称是否熟悉。"},{"c":6,"t":"choice","no":3,"s":"（　）深度发展是富国与强军的“双赢”之路。","a":"B","o":["军民结合","军民融合","军民一体","军民共建"],"e":"军民融合深度发展是兴国之举、强军之策。"},{"c":6,"t":"choice","no":4,"s":"《中华人民共和国国防教育法》第（　）条规定了学校国防教育的相关表述。","a":"B","o":["12","13","16","17"],"e":"第十三条规定，学校的国防教育是全民国防教育的基础，是实施素质教育的重要内容。"},{"c":6,"t":"choice","no":5,"s":"下列由全国人民代表大会及其常务委员会制定的法律是（　）。","a":"D","o":["《征兵工作条例》","《内务条令》","《纪律条令》","《国防法》"],"e":"《中华人民共和国国防法》属于国家法律；其余选项不属于全国人大及其常委会制定的法律。"},{"c":6,"t":"tf","no":1,"s":"国防动员又称战争动员，是指为捍卫国家利益，达到国家防务目的而进行的动员。","a":"√","ai":"题干表述正确。国防动员确又称战争动员，其核心指向是捍卫国家利益、实现国家防务目的，题干的别称与目的界定均无偏差。记忆时抓住“战争动员”这一别称和“国家防务”这一目的，便可与一般性的社会动员相区分。"},{"c":6,"t":"tf","no":2,"s":"中国人民解放军是中华人民共和国武装力量的主要组成部分，它分为现役部队和民兵。","a":"×","n":"中国人民解放军由现役部队和预备役部队组成；民兵是与解放军、武警部队并列的武装力量组成。","nl":"易错点／核对提示","ai":"题干前半句正确，错误在后半句的划分层级：民兵并不隶属于解放军，而是与之并列构成武装力量；解放军内部按服役状态区分现役与预备役。记忆时先分清武装力量的组成，再分清解放军自身的组成，避免把并列关系误作包含关系。"},{"c":6,"t":"tf","no":3,"s":"我国的国防决策机构是全国人民代表大会。","a":"×","n":"国防决策机构不是只有全国人大，还包括全国人大常委会、国家主席、国务院、中央军事委员会等。","nl":"易错点／核对提示","ai":"题干错在表述过于绝对，将全国人民代表大会说成了国防决策的唯一机构。实际上国防决策是多主体分工参与的体系，全国人大只是其中一环，不能以一概全。记忆时抓住“不是独家、而是协同”这一区别，看到把单一机构等同于整个决策机构的说法就要警惕。"},{"c":6,"t":"tf","no":4,"s":"我国每一名公民有义务服兵役、接受国防教育、保护国防设施、保守国家秘密、支持国防建设。","a":"√","ai":"题干所列五项均属于公民依法应履行的国防义务，故判断正确。其中服兵役和接受国防教育侧重公民自身参与，保护国防设施、保守国家秘密、支持国防建设侧重为国防活动提供保障。记忆时可按“参军受教、护设施、守秘密、助建设”的顺序串联，避免漏项。"},{"c":6,"t":"tf","no":5,"s":"中国人民解放军的宗旨是召之即来、来之能战、战之必胜。","a":"×","n":"中国人民解放军的宗旨是全心全意为人民服务。","nl":"易错点／核对提示","ai":"题干错在张冠李戴：宗旨回答的是军队为谁服务、根本立场是什么，而“召之即来、来之能战、战之必胜”强调的是快速响应与打赢能力，属于备战打仗方面的要求。记忆时把“宗旨”与服务对象绑定，把这句口号与战斗力绑定，二者不能互换。"},{"c":6,"t":"short","no":1,"s":"我国国防历史的启示有哪些？","a":"第一，经济发展是国防强大的物质基础，只有不断增强综合国力，才能为国防建设提供可靠保障。第二，政治昌明是国防巩固的根本，国家制度和治理效能直接影响国防动员与组织能力。第三，国家统一和民族团结是国防强大的关键，分裂动荡会削弱整体防务能力。第四，科技进步和人才建设是提升国防实力的重要支撑，必须重视武器装备、军事理论和国防科技人才发展。第五，全民国防观念是国防建设的社会基础，要增强忧患意识，形成关心、支持和参与国防建设的社会氛围。","ai":"五点可按支撑关系记：经济提供物质条件，政治决定组织动员效能，统一团结凝聚整体力量；在此基础上，科技与人才提升实力水平，全民观念夯实社会根基。记忆时抓住“基础—根本—关键—支撑—社会基础”五个关键词，避免只谈武器装备而漏掉政治、团结与民众因素。"},{"c":6,"t":"short","no":2,"s":"国防动员的内容有哪些？","a":"主要包括武装力量动员、国民经济动员、人民防空动员、交通战备动员和政治动员。武装力量动员解决兵员和部队补充、扩编问题；国民经济动员把经济资源转为国防和战争保障能力；人民防空动员组织群众防护和消除空袭后果；交通战备动员保障运输、通信和交通设施服务军事行动；政治动员统一思想认识，激发爱国热情，争取社会支持。复习时还应知道，相关法规和实践还会涉及装备动员、信息动员、科技动员等内容。","ai":"可按‘人—物—防—通—心’顺序记：武装力量动员解决兵员部队问题，国民经济动员解决物资保障问题，人民防空动员解决群众防护问题，交通战备动员解决运输通信问题，政治动员解决思想支持问题。五者分别对应打仗所需的人员、资源、安全、机动与凝聚力，答题时先列名称再各用一句话说明作用，避免只罗列不解释。装备、信息、科技等属于延伸了解，不与五项主体混列。"},{"c":6,"t":"short","no":3,"s":"我国现行的国防政策是什么？","a":"我国奉行防御性国防政策，坚持积极防御军事战略方针，坚持独立自主和全民自卫原则。国防建设服务于维护国家主权、安全、发展利益，防备和抵抗侵略，制止武装颠覆和分裂，保卫人民和平劳动。我国不主动挑起战争，不谋求扩张；国家主权、统一、领土完整和安全遭受侵犯时，依法坚决进行自卫抵抗。同时，加强国防和军队现代化建设，开展国际安全合作，维护世界和平与地区稳定。","ai":"答题先定性为防御性，再展开战略方针与原则，说明国防建设的目的和底线。逻辑顺序可按性质—原则—目的—底线—建设与合作记忆：不主动挑起、不谋求扩张，与遭受侵犯时坚决自卫并不矛盾，前者讲不侵略，后者讲保卫主权统一和领土完整。"},{"c":6,"t":"short","no":4,"s":"我国武装力量由哪几部分组成？","a":"中华人民共和国的武装力量由中国人民解放军、中国人民武装警察部队和民兵组成。中国人民解放军包括现役部队和预备役部队，是国家武装力量的主体；中国人民武装警察部队担负执勤、处置突发社会安全事件、防范和处置恐怖活动、海上维权执法、抢险救援等任务；民兵是不脱离生产的群众武装组织，是中国人民解放军的助手和后备力量。","ai":"答题先列三部分，再按主体、任务力量、后备力量展开：中国人民解放军是主体，含现役与预备役；武装警察部队重在执勤处突等任务；民兵为不脱离生产的群众武装组织。记忆顺序可按解放军—武警—民兵，由正规军到群众武装，避免漏写民兵或把预备役单列为一部分。"},{"c":6,"t":"short","no":5,"s":"国防法规的作用是什么？","a":"国防法规是国家法律体系的重要组成部分。其主要作用是：保障国防和武装力量建设，明确国家机关、社会组织及公民在国防活动中的职责；规范国防活动和军队建设，把国防领导、兵役、动员、教育、设施保护等工作纳入法治轨道；维护国家国防利益和军事利益，为防范、制止和惩治危害国防行为提供依据；保护公民、组织的合法权益，明确国防义务与相应权利、补偿和保障；为依法治军、备战打仗和提高国防动员效能提供制度保证。","ai":"本题可按“定职责—立规范—护利益—保权益—强效能”顺序记：先明确各主体在国防中的职责，再把各项国防工作纳入法治轨道，进而维护国家国防利益，同时兼顾公民、组织义务与权利保障，最终服务依法治军与动员备战。易混点是只谈惩治危害而漏掉权益保护和制度保障，答题时应体现约束与保障并重。"},{"c":6,"t":"essay","no":1,"s":"简述公民的国防权利和义务。","a":"公民的国防义务主要包括：维护国家统一和安全，依法履行兵役义务，接受国防教育，支持国防建设，保护国防设施，保守国防秘密，依照法律参加支前参战和国防勤务等。依法服兵役和参加民兵组织是公民的光荣义务；适龄公民应按照兵役机关安排履行兵役登记、应征等义务。公民还应尊重军人、抚恤优待对象和国防建设相关规定，不得实施危害国防利益的行为。\n公民在承担义务的同时享有相应权利：有权对国防建设提出建议；有权制止或者检举危害国防利益的行为；因国防建设和军事活动在经济上受到直接损失的，可以依照国家有关规定获得补偿。国家保障军人军属、退役军人和其他优抚对象依法享受优待。\n国防权利与国防义务相互联系。履行义务是维护国家安全和发展利益的要求，依法保障公民权利则有利于调动社会参与国防建设的积极性。答题时应同时写出“义务、权利、二者关系”，不能只列兵役义务。","ai":"本题按义务、权利、二者关系的顺序作答：先从维护统一安全、服兵役、接受教育、支持建设、保护设施、保守秘密等方面展开义务，再写建议、检举和损失补偿等权利。最后点明履行义务维护国家安全，保障权利调动参与积极性，避免只写兵役义务而遗漏权利部分。"},{"c":7,"t":"fill","no":1,"s":"军事思想是关于____和____基本问题的理性认识，是人们长期从事军事实践的____和____。","a":"战争；军队；经验总结；理论概括。","n":"照片前两空只有“战争”和“军队”两个位置，不要擅自把“国防”加成第三个空。","nl":"易错点／核对提示"},{"c":7,"t":"fill","no":2,"s":"军事思想的主要内容：一是____，二是____。","a":"军事哲学层次上的问题；军事实践基本指导原则层次上的问题。","n":"前者侧重战争观、军事认识论和方法论，后者侧重战争指导、军队建设与国防建设的方针原则。","nl":"易错点／核对提示"},{"c":7,"t":"fill","no":3,"s":"毛泽东军事思想的内容主要包括____、____、____、____和____。","a":"无产阶级的战争观和方法论；人民军队建设思想；人民战争思想；人民战争的战略战术；国防建设思想。"},{"c":7,"t":"fill","no":4,"s":"毛泽东军事思想是我军的____、____、____，是我国国防和军队建设的根本指导思想。","a":"建军之魂；立军之本；制胜之道。","n":"这是按同类教材固定句式给出的建议作答；若任课教师提供了本书原句，以课堂口径为准。","nl":"易错点／核对提示"},{"c":7,"t":"fill","no":5,"s":"我国最早的两部兵书是____、____。","a":"《军志》；《军政》。","n":"本教材体系用《军志》《军政》标志中国古代军事思想的萌生，不要改答为《孙子兵法》《吴子》。","nl":"易错点／核对提示"},{"c":7,"t":"choice","no":1,"s":"中国古代军事思想的成熟时期是（　）。","a":"C","o":["夏朝","宋朝","春秋战国","秦汉"],"e":"春秋战国时期兵学著作大量出现，《孙子兵法》等标志着中国古代军事思想走向成熟。"},{"c":7,"t":"choice","no":2,"s":"《孙子兵法》由（　）篇组成。","a":"B","o":["12","13","14","15"],"e":"共十三篇。"},{"c":7,"t":"choice","no":3,"s":"中国古代战争指导原则包括（　）。","a":"ABCD","o":["重战思想","备战思想","慎战思想","善战思想"],"e":"四者共同体现重视战争、预作准备、慎重决策和善于用兵的 战争 指导原则。"},{"c":7,"t":"choice","no":4,"s":"（　）是强军必由之路。","a":"D","o":["训练","教育","创新","改革"],"e":"改革是强军的必由之路。"},{"c":7,"t":"choice","no":5,"s":"推进强军事业必须坚持（　）建军、改革强军、科技强军、人才强军、依法治军。","a":"B","o":["思想","政治","组织","纪律"],"e":"政治建军排在首位，是人民军队的立军之本。"},{"c":7,"t":"tf","no":1,"s":"古代选将的原则是依据“五事”，即道、天、地、将、法。","a":"×","n":"“五事”用于分析战争胜负的基本条件；选将应重点把握将帅“五德”，即智、信、仁、勇、严。 【答案冲突】同题另一版（new2）另一版判断为√，与保留版×不一致，本题按保留版判分，待核实。","nl":"易错点／核对提示","ai":"【答案冲突】同题另一版（new2）另一版判断为√，与保留版×不一致，本题按保留版判分，待核实。","d":1},{"c":7,"t":"tf","no":2,"s":"中国古代军事思想一直走在世界的前列。","a":"×","n":"中国古代军事思想曾取得突出成就，但“一直”表述绝对，不符合历史发展的阶段性。 【答案冲突】同题另一版（new2）另一版判断为√，与保留版×不一致，本题按保留版判分，待核实。","nl":"易错点／核对提示","ai":"【答案冲突】同题另一版（new2）另一版判断为√，与保留版×不一致，本题按保留版判分，待核实。","d":1},{"c":7,"t":"tf","no":3,"s":"《司马法》中讲道：“国虽大，好战必亡；天下虽安，忘战必危。”","a":"√","e":"这句话体现慎战与备战相统一的思想。"},{"c":7,"t":"tf","no":4,"s":"中国古代以“仁”为本的战争观，是指战争支柱以仁为本、战争准则是师出有名。","a":"√"},{"c":7,"t":"tf","no":5,"s":"克劳塞维茨是英国著名军事家，著有《战争论》一书。","a":"×","n":"克劳塞维茨是普鲁士军事理论家，通常表述为德国军事理论家，不是英国人。","nl":"易错点／核对提示"},{"c":7,"t":"short","no":1,"s":"毛泽东军事思想的科学含义是什么？","a":"毛泽东军事思想是以毛泽东为主要代表的中国共产党人，关于中国革命战争、人民军队和国防建设问题的科学理论体系，是毛泽东思想的重要组成部分。其科学含义包括四点：它是马克思列宁主义基本原理同中国革命战争和国防建设具体实践相结合的产物；是中国共产党领导中国革命战争、军队建设、国防建设和反侵略战争实践经验的科学总结；是以毛泽东为主要代表的中国共产党人集体智慧的结晶；是毛泽东思想的重要组成部分。"},{"c":7,"t":"short","no":2,"s":"邓小平提出的“三化”建设总目标是什么？","a":"建设一支强大的现代化、正规化革命军队。其中，革命化规定人民军队的性质和政治方向，现代化是军队建设的中心任务，正规化是现代化建设的重要保证，三者相互联系、相互促进。"},{"c":7,"t":"short","no":3,"s":"江泽民提出的“五句话”总要求是什么？","a":"政治合格、军事过硬、作风优良、纪律严明、保障有力。答题时要完整写出五项，注意“军事过硬”不能写成“技术过硬”，“保障有力”不能漏掉。"},{"c":7,"t":"short","no":4,"s":"胡锦涛提出的新世纪新阶段我军“三个提供、一个发挥”的历史使命是什么？","a":"军队要为党巩固执政地位提供重要的力量保证；为维护国家发展的重要战略机遇期提供坚强的安全保障；为维护国家利益提供有力的战略支撑；为维护世界和平与促进共同发展发挥重要作用。"},{"c":7,"t":"short","no":5,"s":"习近平强军思想的主要内容是什么？","a":"按本教材形成时期，可概括为“十个明确”。第一，明确强国必须强军，巩固国防和强大人民军队是新时代坚持和发展中国特色社会主义、实现中华民族伟大复兴的战略支撑。第二，明确党在新时代的强军目标是建设一支听党指挥、能打胜仗、作风优良的人民军队，同国家现代化进程相一致，力争到2035年基本实现国防和军队现代化，到本世纪中叶把人民军队全面建成世界一流军队。第三，明确党对军队绝对领导是人民军队建军之本、强军之魂，必须全面贯彻党领导军队的一系列根本原则和制度，确保部队绝对忠诚、绝对纯洁、绝对可靠。第四，明确军队是要准备打仗的，必须聚焦能打仗、打胜仗，创新发展军事战略指导，构建中国特色现代作战体系，全面提高新时代备战打仗能力。第五，明确作风优良是我军鲜明特色和政治优势，必须加强作风建设、纪律建设，坚定不移正风肃纪、反腐惩恶，永葆人民军队性质、宗旨、本色。\n第六，明确推进强军事业必须坚持政治建军、改革强军、科技兴军、依法治军，更加注重聚焦实战、创新驱动、体系建设、集约高效、军民融合，全面提高革命化现代化正规化水平。第七，明确改革是强军的必由之路，必须推进军队组织形态现代化，构建中国特色现代军事力量体系，完善和发展中国特色社会主义军事制度。第八，明确创新是引领发展的第一动力，必须坚持向科技创新要战斗力，统筹推进军事理论、技术、组织、管理、文化等各方面创新，建设创新型人民军队。第九，明确现代化军队必须构建中国特色军事法治体系，推动治军方式根本性转变，提高国防和军队建设法治化水平。第十，明确军民融合发展是兴国之举、强军之策，必须坚持发展和安全兼顾、富国和强军统一，形成全要素、多领域、高效益军民融合深度发展格局，构建一体化的国家战略体系和能力。","n":"2023年公开学习纲要把习近平强军思想主要内容拓展为“十一个明确”。本资料为匹配所拍旧版教材，正文采用“十个明确”；若教师按新版课件考核，应以新版课堂口径为准。","nl":"版本提示"},{"c":7,"t":"essay","no":1,"s":"简述军事思想的地位和作用。","a":"军事思想在军事科学中居于重要地位。它研究战争、军队和国防建设的基本问题，揭示军事活动的本质和一般规律，是军事科学的理论基础。各门具体军事学科，如战略学、战役学、战术学、军队建设学和国防建设理论，都需要以一定的战争观和军事方法论为指导。\n军事思想对军事实践具有宏观、根本的指导作用。它为认识军事问题提供基本观点，为分析安全形势和进行军事预测提供思想方法，为战争指导、军队建设和国防建设提供方针原则。科学的军事思想能够帮助人们正确认识战争与和平、军事与政治、人与武器、技术与战术等关系，减少实践中的盲目性。\n军事思想还是研究各门具体军事学科的理论基础和根本方法，并对其他社会活动具有借鉴意义。学习和研究军事思想，既要掌握基本概念和原则，也要结合时代条件与军事实践理解其发展，避免把历史经验机械套用。"},{"c":8,"t":"fill","no":1,"s":"国家安全是指国家处于没有____和不受____的状态。","a":"危险；内外威胁。","n":"完整法定定义还包括国家政权、主权、统一和领土完整等重大利益，以及保障持续安全状态的能力。","nl":"易错点／核对提示"},{"c":8,"t":"fill","no":2,"s":"全民国家安全教育日是每年的____月____日。","a":"4；15。"},{"c":8,"t":"fill","no":3,"s":"总体国家安全观是习近平主席在____年____月____日中央国家安全委员会第一次会议上提出的。","a":"2014；4；15。"},{"c":8,"t":"fill","no":4,"s":"新型领域的国家安全包括生物安全、____、太空安全、____、____、海外利益安全等。","a":"网络安全；深海安全；极地安全。","n":"按本教材时期常见的16个重点领域口径作答；国家安全领域会随实践发展动态拓展。 【答案冲突】同题另一版（new2）另一版参考答案为「电磁空间安全；网络空间安全。」，与保留版表述差异较大，本题按保留版判分，待核实。","nl":"易错点／核对提示","ai":"【答案冲突】同题另一版（new2）另一版参考答案为「电磁空间安全；网络空间安全。」，与保留版表述差异较大，本题按保留版判分，待核实。","d":1},{"c":8,"t":"fill","no":5,"s":"总体国家安全观以人民安全为宗旨，以____为根本，以____为基础，以____、____和____为保障。","a":"政治安全；经济安全；军事安全；文化安全；社会安全。"},{"c":8,"t":"choice","no":1,"s":"当代国家安全包括国民安全、领土安全、主权安全、政治安全、（　）、经济安全、文化安全、科技安全、生态安全、信息安全等。","a":"B","o":["军队安全","军事安全","人民安全","情报安全"],"e":"应填“军事安全”。"},{"c":8,"t":"choice","no":2,"s":"文化安全所指的观念形态文化包括（　）。","a":"ABC","o":["民族精神","政治理念","信仰追求","经济发展"],"e":"经济发展不属于观念形态文化的组成。"},{"c":8,"t":"choice","no":3,"s":"从国家安全角度看，资源构成包括（　）。","a":"ABCD","o":["水资源","能源资源","土地资源","矿产资源"],"e":"四项均属于资源安全关注的重要资源。"},{"c":8,"t":"choice","no":4,"s":"（　）年3月14日通过《反分裂国家法》。","a":"C","o":["1979","1980","2005","2000"],"e":"2005年3月14日，第十届全国人民代表大会第三次会议通过《反分裂国家法》。"},{"c":8,"t":"choice","no":5,"s":"我国倡导的新安全观的核心内容是（　）。","a":"A","o":["“互信、互利、平等、协作”","和平共处五项基本原则","“平等、互利、不结盟”","全民自卫"],"e":"核心内容是互信、互利、平等、协作。"},{"c":8,"t":"tf","no":1,"s":"2015年7月1日，第十二届全国人民代表大会第十五次会议通过《中华人民共和国国家安全法》，规定每年9月第3个星期六为全民国家安全教育日。","a":"×","n":"通过机关应表述为第十二届全国人民代表大会常务委员会第十五次会议；全民国家安全教育日是每年4月15日。每年9月第三个星期六是全民国防教育日。","nl":"易错点／核对提示"},{"c":8,"t":"tf","no":2,"s":"国土安全涵盖领土、自然资源、基础设施等要素，是指领土完整、国家统一、海洋权益及边疆边境不受侵犯或免受威胁的状态。","a":"√"},{"c":8,"t":"tf","no":3,"s":"当前我国周边安全形势处于新中国成立以来军事威胁最大的时期。","a":"×","n":"我国周边安全形势总体稳定，但复杂因素和局部风险仍然存在，不能作出“军事威胁最大”的绝对判断。","nl":"易错点／核对提示"},{"c":8,"t":"tf","no":4,"s":"我国每一名公民有义务服兵役、接受国防教育、保护国防设施、保守国家秘密、支持国防建设。","a":"√"},{"c":8,"t":"tf","no":5,"s":"国家的安全和利益边疆已不仅仅是传统的领土、领海和领空安全，而是包括太空、电磁、网络空间在内的多维空间、全方位安全问题。","a":"√"},{"c":8,"t":"short","no":1,"s":"国家安全包括哪些领域？","a":"按本教材形成时期常见的16个重点领域口径，包括政治安全、国土安全、军事安全、经济安全、文化安全、社会安全、科技安全、网络安全、生态安全、资源安全、核安全、海外利益安全、生物安全、太空安全、极地安全、深海安全。国家安全体系是开放的，后续又拓展了金融安全、粮食安全、数据安全、人工智能安全等内容。考试若限定教材，应先写教材列举的领域，不宜只用最新清单替代。"},{"c":8,"t":"short","no":2,"s":"军事安全的内涵是什么？","a":"军事安全是指国家不受外部军事入侵和战争威胁的状态，以及保障这一持续安全状态的能力。它既包括武装力量、军事设施、军事活动、军事信息和军事科技等方面的安全，也包括国家运用军事手段防备和抵御侵略、制止武装颠覆和分裂、维护国家主权和领土完整的能力。军事安全是国家安全体系的重要领域，也是维护政治、国土、经济、海外利益等其他领域安全的重要保障。"},{"c":8,"t":"short","no":3,"s":"什么是总体国家安全观？","a":"总体国家安全观是系统谋划和推进国家安全工作的科学指导思想，关键在“总体”，强调以国家利益至上为准则，以人民安全为宗旨，以政治安全为根本，以经济安全为基础，以军事、文化、社会安全为保障，以促进国际安全为依托，走中国特色国家安全道路。它要求统筹外部安全和内部安全、国土安全和国民安全、传统安全和非传统安全、自身安全和共同安全，统筹维护和塑造国家安全，把安全贯穿国家发展各领域和全过程。"},{"c":8,"t":"short","no":4,"s":"影响我国周边安全的主要因素有哪些？","a":"主要包括：大国战略竞争和域外力量介入，影响地区力量平衡；部分领土主权和海洋权益争端，增加局部摩擦风险；朝鲜半岛核问题等周边热点，可能引发局势波动；历史遗留问题、民族宗教矛盾及恐怖主义、分裂主义、极端主义活动，影响边境和地区稳定；跨国犯罪、网络安全、重大自然灾害和公共卫生等非传统安全威胁，使周边安全问题更加复杂。分析时应同时看到我国周边形势总体稳定与局部风险并存，不能只写威胁因素。"},{"c":8,"t":"short","no":5,"s":"公民在维护国家安全中应尽的责任有哪些？","a":"依照《中华人民共和国国家安全法》第七十七条，公民和组织应当：遵守宪法、法律法规关于国家安全的有关规定；及时报告危害国家安全活动的线索；如实提供所知悉的涉及危害国家安全活动的证据；为国家安全工作提供便利条件或者其他协助；向国家安全机关、公安机关和有关军事机关提供必要的支持和协助；保守所知悉的国家秘密；履行法律、行政法规规定的其他义务。任何个人和组织不得实施危害国家安全的行为，不得向危害国家安全的个人或者组织提供资助或者协助。"},{"c":8,"t":"essay","no":1,"s":"简述当前美国的战略动向。","a":"按本教材形成时期，可从以下方面理解美国战略动向：第一，维护全球主导地位仍是其战略目标，美国把大国竞争置于更加突出的位置，综合运用政治、经济、科技、军事和联盟体系维护自身优势。第二，全球战略重心进一步向亚太地区倾斜，推进“亚太再平衡”及后续印太布局，增加对亚太事务的投入。第三，强化同盟与伙伴关系，通过调整驻军、联合演习、情报合作和军事援助，提升在地区安全事务中的影响力。\n第四，加强亚太地区军事存在和前沿部署，发展远程精确打击、导弹防御、海空力量和太空、网络等新型作战能力，谋求军事技术优势。第五，介入东海、南海、台海等地区热点问题，以航行、飞越和军事合作等方式扩大影响，增加地区安全形势的复杂性。第六，在军事竞争之外，综合运用经贸、科技、外交和舆论手段服务其国家战略。\n分析这些动向应坚持全面、客观：既要看到美国战略调整对我国周边安全环境带来的压力，也要看到国际力量多极化、地区国家合作意愿和中美共同利益等因素。答题落脚点是增强忧患意识、维护国家主权安全发展利益，同时坚持和平发展、推动通过对话合作管控分歧。","n":"本题按约2020年前后的教材语境整理。若教师要求结合最新战略文件或最新国际形势，应另按课堂要求更新，不宜把本答案当作实时形势分析。","nl":"时点提示"},{"c":9,"t":"fill","no":1,"s":"战争按照使用的武器分为____、____、____、____、____。","a":"冷兵器战争；热兵器战争；机械化战争；核战争；信息化战争。"},{"c":9,"t":"fill","no":2,"s":"战争按性质分为____和____战争。","a":"正义；非正义。"},{"c":9,"t":"fill","no":3,"s":"10世纪，____首先将火药用于军事。","a":"中国。"},{"c":9,"t":"fill","no":4,"s":"机械化战争是指主要使用____武器装备及相应作战方法进行的战争。","a":"机械化。"},{"c":9,"t":"fill","no":5,"s":"____是机械化战争形成和发展的根本动力，____是推动机械化战争的直接动力。","a":"科技革命；军事斗争需求（战争需求）。","n":"第二空按军事需求推动战争形态演变的通用教材口径作答；若本书课堂原句为“军事斗争的需要”，二者含义一致。","nl":"易错点／核对提示"},{"c":9,"t":"choice","no":1,"s":"（　）世纪，火药和火器开始用于欧洲战场。","a":"A","o":["14","15","16","17"],"e":"14世纪，火药和火器开始用于欧洲战场。"},{"c":9,"t":"choice","no":2,"s":"第二次世界大战的轴心国包括（　）。","a":"ABC","o":["德国","意大利","日本","美国"],"e":"美国属于反法西斯同盟国。"},{"c":9,"t":"choice","no":3,"s":"信息化战争的作战样式包括（　）。","a":"ABCD","o":["精确战","网络战","电子战","心理战"],"e":"四项均是信息化战争中常见的作战样式。"},{"c":9,"t":"choice","no":4,"s":"“新军事技术革命”最早由（　）参谋长奥加尔科夫元帅提出。","a":"B","o":["美国","苏联","日本","德国"],"e":"奥加尔科夫是苏联元帅。"},{"c":9,"t":"choice","no":5,"s":"伊拉克战争爆发于（　）年。","a":"C","o":["1991","2001","2003","1999"],"e":"2003年。注意与1991年海湾战争区分。"},{"c":9,"t":"tf","no":1,"s":"热兵器与冷兵器相对，热兵器又叫火器。","a":"√"},{"c":9,"t":"tf","no":2,"s":"火药与火器的研制和传播持续了20年，最终影响了整个世界。","a":"×","n":"火药与火器从发明、改进到传播经历了漫长历史过程，“20年”明显不符合史实。","nl":"易错点／核对提示"},{"c":9,"t":"tf","no":3,"s":"铜火铳是中国制造的现存最早的冷兵器。","a":"×","n":"铜火铳属于早期火器，即热兵器，不是冷兵器。","nl":"易错点／核对提示"},{"c":9,"t":"tf","no":4,"s":"信息化战争是信息时代战争的基本形态。","a":"√"},{"c":9,"t":"tf","no":5,"s":"新军事革命又叫新技术变革。","a":"×","n":"新军事革命不仅包括军事技术变革，还包括武器装备、军事理论、组织体制、作战方式等方面的深刻变革。 【答案冲突】同题另一版（new2）另一版判断为√，与保留版×不一致，本题按保留版判分，待核实。","nl":"易错点／核对提示","ai":"【答案冲突】同题另一版（new2）另一版判断为√，与保留版×不一致，本题按保留版判分，待核实。","d":1},{"c":9,"t":"short","no":1,"s":"战争的科学含义是什么？","a":"战争是人类社会集团之间为了一定的政治、经济目的而进行的武装斗争，是解决阶级和阶级、民族和民族、国家和国家、政治集团和政治集团之间矛盾的一种最高斗争形式。战争根源于私有制和阶级，政治目的决定战争的性质和方向，战争是政治通过另一种手段的继续。战争具有暴力性、社会性和政治性，不能把一般冲突或个体暴力都等同于战争。复习时还应区分正义战争与非正义战争，支持正义战争、反对非正义战争，最终目的在于消灭战争、维护和平。"},{"c":9,"t":"short","no":2,"s":"新军事革命爆发的动因有哪些？","a":"第一，人类社会由工业时代向信息时代转型，是新军事革命发生的社会基础和根本背景。第二，以信息技术为核心的高新技术迅猛发展，为侦察预警、指挥控制、精确打击和网络对抗提供物质技术条件，是直接推动力量。第三，国际战略格局和国家安全需求变化，促使各国调整军事战略、力量结构和作战方式。第四，海湾战争、科索沃战争、阿富汗战争、伊拉克战争等局部战争实践，检验并推动了新装备、新理论和新体制的发展。第五，主要国家争取军事优势和战略主动的竞争，进一步加速了新军事革命。"},{"c":9,"t":"short","no":3,"s":"机械化战争有哪些主要特点？","a":"机械化战争以坦克、飞机、火炮、舰艇等机械化武器装备为主要战争工具，是工业时代战争的基本形态。其主要特点是：火力、机动力和防护力成为作战能力的重要基础；作战规模扩大，大兵团作战和诸军兵种合同作战突出；战场由平面向陆、海、空立体空间拓展，大纵深、高速度机动作战发展；武器杀伤破坏力增强，战争消耗和人员装备损失增大；作战协同、指挥控制和后勤保障更加复杂，对工业生产和交通运输体系依赖加深。"},{"c":9,"t":"short","no":4,"s":"信息化战争的发展趋势有哪些？","a":"信息化战争将向体系对抗、精确打击、智能辅助和全域联合方向发展。信息资源和网络信息体系的主导作用进一步增强，侦察预警、指挥控制、火力打击和综合保障更加一体化；作战空间向陆、海、空、天、网络、电磁和认知等领域拓展；作战行动更加实时、快速、远程和精确，力求控制战争规模与附带毁伤；无人化、智能化装备和算法辅助决策不断发展，人机协同、无人集群等新样式增多；网络攻防、电子对抗和认知对抗地位上升，作战体系关键节点和信息系统安全更加重要。"},{"c":9,"t":"short","no":5,"s":"世界新军事革命的主要内容有哪些？","a":"世界新军事革命主要包括四个方面：一是军事技术革命，以信息技术为核心的高技术群推动侦察、通信、导航、指挥控制和精确打击技术发展；二是武器装备革命，信息化弹药、信息化作战平台和综合电子信息系统不断发展；三是军事理论革命，战争指导、作战概念和战略战术随技术与战争形态变化而创新；四是组织体制革命，军队力量结构、编制体制、指挥方式和保障模式向联合、精干、高效方向调整。这些变革共同推动作战方式和战争形态由机械化向信息化演变。"},{"c":9,"t":"essay","no":1,"s":"简述信息化战争的主要特征。","a":"第一，信息资源主导化。信息成为重要作战资源和战斗力要素，争夺信息获取、传输、处理和使用的优势贯穿战争全过程，制信息权成为取得战场主动的重要条件。第二，武器装备信息化。综合电子信息系统、信息化作战平台、精确制导武器和网络电子对抗装备广泛运用，信息技术对武器效能产生倍增作用。\n第三，作战空间多维化。战场由陆、海、空扩展到太空、网络、电磁和心理认知等领域，前后方界限趋于模糊，各空间行动相互支撑。第四，作战力量一体化。依托网络信息体系，把侦察预警、指挥控制、火力打击、综合保障以及不同军兵种力量联成整体，体系对抗成为基本对抗形式。\n第五，作战行动精确化、实时化。通过快速感知、辅助决策和精确制导，对关键目标实施远程精确打击，缩短发现、决策、打击和评估周期。第六，战争进程可控化。作战目的更强调瘫痪体系、削弱意志和达成有限政治目标，力求降低附带伤亡和破坏。但信息化战争仍然具有暴力性和不确定性，技术进步并不意味着战争没有代价。"},{"c":10,"t":"fill","no":1,"s":"信息化装备，是指建立在____成就基础上，采用____技术，具有一种或多种____武器装备的总称。","a":"现代科学技术；信息；信息功能。","n":"按题干句式整理为“建立在现代科学技术成就基础上，采用信息技术，具有一种或多种信息功能的武器装备的总称”。","nl":"易错点／核对提示"},{"c":10,"t":"fill","no":2,"s":"信息武器是指利用信息技术，使武器装备在____、____、____、____、火力打击、指挥控制、通信联络等方面实现信息采集、融合、处理、传输、显示的网络化、自动化和实时化。","a":"预警探测；情报侦察；精确制导；电子对抗。","n":"公开资料中的常见原句在“火力打击”前通常只有“预警探测、情报侦察、精确制导”三项；照片另设第四空，本资料按页面空位补“电子对抗”。若教师原答案把第四空另作处理，应以课堂板书为准。","nl":"易错点／核对提示"},{"c":10,"t":"fill","no":3,"s":"信息化装备按功能分为____和____。","a":"软杀伤型信息化装备；硬杀伤型（硬摧毁型）信息化装备。","n":"不同资料也使用“软杀伤”和“硬摧毁”的表述，答题时可把同义名称写在括号内。 【答案冲突】同题另一版（new2）另一版参考答案为「信息化主战武器系统；信息系统。」，与保留版表述差异较大，本题按保留版判分，待核实。","nl":"易错点／核对提示","ai":"【答案冲突】同题另一版（new2）另一版参考答案为「信息化主战武器系统；信息系统。」，与保留版表述差异较大，本题按保留版判分，待核实。","d":1},{"c":10,"t":"fill","no":4,"s":"“萨德”反导系统，全称为____。","a":"末段高空区域防御系统。英文为Terminal High Altitude Area Defense，缩写THAAD。"},{"c":10,"t":"fill","no":5,"s":"信息化作战平台是以____为核心，以____为基础。","a":"信息化武器控制系统；机械化作战平台。","n":"公开教材还常把信息化作战平台定义为“以信息化武器控制系统为核心，具有运载、投送和管理控制功能并可作为武器依托的载体部分”。","nl":"易错点／核对提示"},{"c":10,"t":"choice","no":1,"s":"精确制导武器直接命中概率在（　）以上。","a":"D","o":["70%","60%","80%","50%"],"e":"精确制导武器通常指直接命中概率在50%以上的制导武器。"},{"c":10,"t":"choice","no":2,"s":"信息化杀伤武器包括（　）。","a":"AB","o":["新概念武器","精确制导武器","核武器","生化武器"],"e":"新概念武器和精确制导武器属于本题所指信息化杀伤武器；核武器、生化武器不能仅因杀伤能力强就归入信息化武器。","n":"【答案冲突】同题另一版（new2）另一版答案为ABCD（新概念武器；核武器；生化武器；精确制导武器），与保留版AB不一致，本题按保留版判分，待核实。","nl":"核对提示","ai":"【答案冲突】同题另一版（new2）另一版答案为ABCD（新概念武器；核武器；生化武器；精确制导武器），与保留版AB不一致，本题按保留版判分，待核实。","d":1},{"c":10,"t":"choice","no":3,"s":"C⁴ISR中的C⁴是指（　）。","a":"ABCD","o":["指挥","控制","通信","计算机"],"e":"I、S、R分别表示情报、监视和侦察。"},{"c":10,"t":"choice","no":4,"s":"全球四大卫星导航系统包括（　）。","a":"ABCD","o":["北斗","GPS","伽利略","格洛纳斯"],"e":"分别对应中国北斗、美国GPS、欧盟伽利略和俄罗斯格洛纳斯系统。"},{"c":10,"t":"choice","no":5,"s":"预警雷达主要有（　）。","a":"ABD","o":["对空预警雷达","导弹预警雷达","对地预警雷达","超视距雷达"],"e":"对空预警、导弹预警和超视距雷达属于常见预警雷达类型。"},{"c":10,"t":"tf","no":1,"s":"卫星导航系统由导航卫星、地面台站和用户定位设备组成。","a":"√"},{"c":10,"t":"tf","no":2,"s":"指挥控制系统是军队的重要军事装备，是军队现代化标志之一，因此受到各国政府和军队高度重视。","a":"√"},{"c":10,"t":"tf","no":3,"s":"新概念武器主要有激光武器、动能拦截弹、粒子束武器、微波武器、电磁炮、环境武器、次声波武器、基因武器等。","a":"√","e":"这些属于教材常列举的新概念武器类型。"},{"c":10,"t":"tf","no":4,"s":"导弹预警卫星主要是监视巡航导弹的发射情况。","a":"×","n":"导弹预警卫星主要用于监视、发现弹道导弹发射，提供早期预警信息，不是主要监视巡航导弹。","nl":"易错点／核对提示"},{"c":10,"t":"tf","no":5,"s":"新概念武器都是想象中的一些武器。","a":"×","n":"新概念武器中有部分处于研究探索阶段，也有部分已经完成研制、试验或实际应用，不能一概说成“想象中的武器”。","nl":"易错点／核对提示"},{"c":10,"t":"short","no":1,"s":"什么是新概念武器？","a":"新概念武器是指在工作原理、毁伤机理和作战运用方式上与传统武器明显不同，能够形成新的作战能力或显著提高作战效能的高技术武器群体。它们通常运用定向能、动能、电磁、声波、环境、基因等新原理或新技术，部分已经装备或进入试验，部分仍处于研究探索阶段。常见类型包括激光武器、粒子束武器、高功率微波武器、电磁炮、动能拦截武器、次声波武器等。判断一种武器是否属于新概念武器，关键看其技术原理和毁伤方式，而不是只看外形是否新颖。"},{"c":10,"t":"short","no":2,"s":"什么是基因武器？","a":"基因武器通常指利用基因工程技术，通过改变或重组致病微生物的遗传物质而形成的生物战剂及其作战运用概念。其理论特点包括隐蔽性强、检测和防护困难、潜在危害大等。基因武器与生物武器相关，会对人类健康、生态环境和社会秩序造成严重威胁，违背国际公约和人道原则。复习时掌握概念和危害即可，必须明确反对研制、生产和使用此类武器。"},{"c":10,"t":"short","no":3,"s":"巡航导弹与弹道导弹的区别是什么？","a":"第一，飞行方式不同。巡航导弹主要依靠喷气发动机持续提供动力，利用弹翼产生升力，在大气层内按预定航线飞行；弹道导弹在主动段由火箭发动机推动，随后主要沿近似抛物线轨迹惯性飞行。第二，飞行高度和速度不同。巡航导弹通常低空或超低空、亚声速或超声速飞行；弹道导弹飞行高度高，远程弹道导弹可穿越大气层，末段速度很高。第三，航迹和机动特点不同。巡航导弹航迹较灵活，可地形匹配和路径规划；弹道导弹基本弹道相对固定，现代型号也可具备机动变轨能力。第四，制导与用途不同。巡航导弹适合对固定或慢速目标实施远程精确打击；弹道导弹多用于远程快速打击和战略威慑。"},{"c":10,"t":"short","no":4,"s":"精确制导武器的特点有哪些？","a":"一是命中精度高，通过导引和控制提高直接命中目标的概率；二是作战效能高，可用较少弹药达成较大作战效果；三是射程较远，能够在防区外或较远距离实施打击；四是作战效费比相对较高，可减少平台出动次数和附带毁伤；五是信息化程度高，依赖侦察探测、目标识别、导航定位、数据链和指挥控制系统。同时也应看到其技术复杂、成本较高、对信息和保障条件依赖较强，并可能受到电子干扰、隐身伪装和复杂环境的影响。"},{"c":10,"t":"short","no":5,"s":"信息化装备如何分类？","a":"按功能可概括为软杀伤型和硬杀伤型（硬摧毁型）信息化装备。软杀伤型主要通过侦察、干扰、压制、欺骗、网络攻击等方式影响信息获取和系统运行；硬杀伤型主要依靠信息化手段提高直接毁伤和精确打击能力。按装备形态和用途，通常还可分为综合电子信息系统、信息化作战平台、信息化弹药或精确制导武器、单兵数字化装备等。答题时要先看题目限定的是“按功能”还是“按装备类型”，不要把两种分类标准混在一起。"},{"c":10,"t":"essay","no":1,"s":"谈谈你对信息化作战平台的理解。","a":"信息化作战平台是以信息化武器控制系统为核心，具有运载、投送和管理控制功能，并可作为武器依托的载体部分。也可以理解为装有大量电子信息设备、以信息和信息技术为核心的坦克、装甲车辆、火炮、舰艇、飞机等武器载体。它不是单纯的运输工具，而是把平台、武器、传感器、通信和指挥控制联结起来的作战单元，是综合电子信息系统的重要节点。\n信息化作战平台通常具有信息探测、通信传输、导航定位和信息对抗等功能。通过雷达、光电设备和数据链，平台能够获取并共享战场信息；通过导航与控制系统，可以提高机动和武器运用的准确性；通过指挥控制与武器控制系统，可以缩短从发现目标到实施打击的时间。其本质优势在于以信息流带动力、火力和保障力协同，而不是简单增加电子设备数量。\n按运用空间，可分为陆上、海上及水下、空中、太空和无人信息化作战平台等。其发展趋势包括信息化程度不断提高，平台向多功能、一体化发展，空中平台重视隐身与机动，无人平台向侦打一体和自主协同发展，海上及水下平台更加重视隐身、远程感知和综合防护。评价平台作战效能，应同时考察平台性能、武器系统、信息体系、人员素质和保障条件，不能只比较单项技术参数。"},{"c":11,"t":"short","no":1,"s":"人民防空的任务和基本要素是什么？","a":"人民防空的基本任务包括战时防空袭、平时人民防空建设以及参与突发公共事件应急救援。战时的核心任务是采取各种措施，减轻空袭造成的人民群众伤亡和重要经济目标损害，防范次生、衍生灾害，维护城市功能正常运转，主要包括发放防空警报、组织人口疏散隐蔽、组织重要经济目标防护和组织消除空袭后果。平时要加强人防工程、指挥通信警报、专业队伍、人口疏散体系和宣传教育建设，并发挥人防资源在抢险救灾中的作用。\n人民防空的基本要素包括人民防空力量、人民防空工程、人民防空指挥、人民防空信息、人民防空对象和人民防空保障。其中，人防力量是行动主体，人防工程是重要物质基础，指挥发挥组织协调作用，信息为决策和行动提供依据，人防对象是需要组织保护的人员、目标和设施，保障则包括物资、技术、交通、医疗等支撑。六者相互联系，共同决定人民防空行动的成效。"},{"c":11,"t":"short","no":2,"s":"信息化条件下局部战争空袭有哪些特点？","a":"一是空袭突然性增强，远程打击和隐身突防使预警与准备时间缩短。二是打击精度提高，精确制导武器能够对城市关键目标和重要经济目标实施点穴式打击。三是空袭手段多样，飞机、巡航导弹、弹道导弹、无人机以及网络和电子攻击可能综合运用。四是作战空间扩大，陆、海、空、天、网络和电磁领域相互支撑，防空的侦察预警和指挥协同更加复杂。五是毁伤方式复合，既有直接物理毁伤，也可能造成火灾、爆炸、泄漏、停电、通信中断等次生灾害。六是信息对抗和心理影响突出，虚假消息、恐慌情绪与城市运行中断可能放大空袭后果。"},{"c":11,"t":"short","no":3,"s":"信息化条件下局部战争空袭对城市人民防空有什么影响？","a":"第一，预警时间更短，要求人防指挥通信警报系统快速获取、处理和传递信息，迅速组织平战转换。第二，组织指挥更加复杂，需要统一协调政府、人防专业队伍、重要目标单位和群众组织。第三，工程防护难度增大，既要防直接命中和爆炸毁伤，也要重视工程口部、设备、生命保障和次生灾害防护。第四，重要经济目标防护更加突出，水、电、气、通信、交通、医疗等关键设施一旦受损，会影响城市持续运行。第五，消除空袭后果的任务更加繁重，要求专业队伍具备快速集结、侦检、消防、救援、抢修、医疗救护和防化防疫能力。第六，心理防护和社会秩序维护更加重要，要及时发布权威信息、开展防空教育，提高群众自救互救能力。"},{"c":11,"t":"short","no":4,"s":"人民防空疏散行动的内容和程序是什么？","a":"疏散行动的主要内容包括：建立疏散组织指挥机构，明确各部门和人员职责；收集研判敌空袭信息及城市风险；完善人口疏散计划并组织演练；确定疏散对象、数量、地域和接收安置安排；把握疏散时机，区分早期疏散、临战疏散和紧急疏散；选择集体与个人、城市与农村、跨区域与就近隐蔽等适当方式；落实交通运输、通信联络、物资供应、医疗救护、治安维护和接收安置保障。\n基本程序可概括为：受领任务后进行组织准备，完善方案、编组队伍、检查物资和交通；按照命令组织疏散对象到指定地点集结，核对人员并进行编组；按照统一路线和批次向疏散地区开进，途中保持通信联络、交通安全和秩序；到达后办理交接，安排住宿、生活、医疗、治安和宣传教育，并持续掌握人员情况。返回或转移时同样应服从统一指挥，不能自行无序行动。"},{"c":11,"t":"short","no":5,"s":"利用人防工程进行防空防灾的基本要求是什么？","a":"从工程条件看，人防工程结构及地面附属设施应保持完好，内部整洁、无渗漏，出入口和疏散通道畅通；防护密闭、通风、给排水、供电、照明、消防、通信警报等专用设备以及防汛设施应完好并能正常运行，同时符合国家有关技术规范和管理要求。工程不得被违法占用、堵塞或擅自改变防护功能，管理单位应定期检查维护。\n从人员使用看，应服从政府和人防部门统一指挥，事先熟悉附近工程位置、入口和疏散路线；听到警报或接到通知后，按规定携带必要生活用品，有序进入，不携带易燃易爆等危险物品；进入后听从管理人员安排，保持安静和卫生，不随意触碰、拆卸防护和通风设备，照顾好老人、儿童和行动不便人员；需要转移或解除隐蔽时，按照通知有序行动。工程安全条件与人员规范使用缺一不可。"},{"c":6,"t":"fill","no":1,"s":"驻港驻澳部队被称为____、____。","a":"文明之师；威武之师。","ai":"第一空填“文明之师”，强调驻港驻澳部队遵纪守法、亲民爱民，在驻地树立良好形象；第二空填“威武之师”，强调其军容严整、训练有素，能有效履行防务职责。记忆时抓住“一文一武”：文明重形象与军民关系，威武重战斗力与防务威慑，两者不可只记其一。"},{"c":6,"t":"fill","no":1,"s":"全国人民代表大会常务委员会的国防职权有：依照宪法规定，决定____的宣布，决定____或者____，并行使宪法规定的国防方面的其他职权。","a":"战争状态；全国总动员；局部动员。","ai":"第一空填战争状态，是因为题干为决定某状态的宣布，与之搭配的国防职权表述即宣布战争状态。第二、三空填全国总动员、局部动员，是因为后文决定的是动员的范围，前者覆盖全国、后者限于局部，二者构成并列选择。记忆时可按一状态、两动员及由大到小的顺序记。"},{"c":6,"t":"fill","no":4,"s":"中国人民解放军空军成立于____，担负着保卫国家领空安全、保持全国空防稳定的任务。","a":"1949年11月11日。","ai":"此空考查中国人民解放军空军的成立时间，标志性日期为1949年11月11日；后半句所说的保卫领空安全、保持空防稳定，正是空军担负的任务，可据此确认填空对象。记忆时抓住“11月11日”月日相同的特点，避免只记年份而漏掉具体月日。"},{"c":6,"t":"fill","no":10,"s":"国防动员内容是：政治动员、武装力量动员、____、人民防空动员、国防交通动员、信息资源动员。","a":"国民经济动员。","ai":"国防动员不仅动员人员与武装力量，还必须把支撑作战的经济基础转入战时状态，因此与政治、武装力量、人民防空、国防交通、信息资源并列的一项是国民经济动员。记忆时按“政治—武装—经济—人防—交通—信息”的顺序串联，易混的是只记军队动员而漏掉经济动员。"},{"c":6,"t":"fill","no":12,"s":"中华人民共和国____是最高国家权力机关。它在国防方面的职权主要有：依照宪法规定，决定____的问题，并行使宪法规定的国防方面的其他职权。","a":"全国人民代表大会；战争与和平。","ai":"第一空由“最高国家权力机关”这一地位确定，对应全国人民代表大会，表明国防重大事项的决定权源于最高权力机关。第二空填“战争与和平”，因为是否进入战争状态属于最重大的国防决策，须由该机关依照宪法决定。可记为：最高机关决定战与和。"},{"c":6,"t":"fill","no":19,"s":"武装力量动员，通常包括兵员动员、____和后勤物资动员。","a":"武器装备动员。","ai":"武装力量动员要解决打仗所需的人、武器和物资问题，兵员动员对应人，后勤物资动员对应物资，中间缺少的正是武器装备这一环，故填武器装备动员。记忆时按人—装备—物资的顺序串联三项，既能补全构成，也可避免漏项或混淆。"},{"c":6,"t":"fill","no":21,"s":"新时代国防建设形成了____、____、____的新格局。","a":"军委管总；战区主战；军种主建。","ai":"三空对应分工：军委居统领地位，故管总；战区面向联合作战指挥，故主战；各军种负责自身建设发展，故主建。记忆抓手是总、战、建依次对应军委、战区、军种，尤其不要把战区与军种的职责互换。"},{"c":6,"t":"fill","no":23,"s":"中华人民共和国的武装力量，由____、____、____组成。","a":"中国人民解放军；中国人民武装警察部队；民兵。"},{"c":6,"t":"choice","no":1,"s":"目前我国义务兵服役的期限为（ ）。","a":"B","o":["1年","2年","3年","4年"],"ai":"我国义务兵服役期限有明确的固定规定，为2年，因此应选B。1年、3年和4年都不符合这一规定，做题时抓住“义务兵—两年”这一对应关系即可，避免凭服役时间长短的直觉猜测。"},{"c":6,"t":"choice","no":2,"s":"南昌起义标志着人民军队的诞生，它发生在哪一天。（ ）","a":"D","o":["1921.7.1","1921.8.1","1927.7.1","1927.8.1"],"ai":"南昌起义被视为人民军队诞生的标志，其发生时间对应选项D，即1927年8月1日。易混点主要在年份与月份的交叉组合上，几个选项日期相近，容易记串。记忆时可同时抓住“1927”和“8.1”两个关键点，先确认年份，再确认月日，避免误选其他组合。"},{"c":6,"t":"choice","no":12,"s":"我国属于（ ）国防。","a":"B","o":["扩张型","自卫型","联盟型","中立型"],"ai":"我国国防以维护国家主权、安全和发展利益为目的，奉行防御性国防政策，不谋求扩张，也不以军事联盟为依托，故属自卫型。易混点在于：扩张型重对外扩张，联盟型靠结盟，中立型重保持中立；抓住“防御、自卫”即可选B。"},{"c":6,"t":"choice","no":17,"s":"我国“全民国防教育日”是每年九月（ ）。","a":"C","o":["第一个星期六","第二个星期六","第三个星期六","第四个星期六"],"ai":"我国全民国防教育日采用星期制而非固定日期，具体定在每年九月的第三个星期六，因此应选C。其他选项错在星期序数不同，容易与第一个或第二个星期六混淆。记忆时抓住“九月—第三个—星期六”这一串联顺序，就能准确排除干扰项。"},{"c":6,"t":"choice","no":20,"s":"胡锦涛关于国防和军队建设重要论述的主要内容有（ ）","a":"ABD","o":["坚持把科学发展观作为加强国防和军队建设的重要指导方针","关于新世纪新阶段军队的历史使命","现代条件下的人民战争思想","促进国防建设与经济建设协调发展"],"ai":"本题抓胡锦涛论述的标志性关键词：以科学发展观为指导方针、着眼新世纪新阶段军队历史使命，并强调国防建设与经济建设协调发展，故选A、B、D。C项“现代条件下的人民战争思想”是易混项，不属于胡锦涛这一部分的主要内容，复习时可按“指导—使命—协调”三点记忆。"},{"c":6,"t":"choice","no":21,"s":"中国人民解放军海军组建于哪一天，每年的这一天也被定为我国的海军节。（ ）","a":"A","o":["1949.4.23","1949.11.11","1950.4.14","1950.8.1"],"ai":"中国人民解放军海军组建日与海军节为同一天，即1949年4月23日，故选A。记忆时抓住“海军组建纪念日即节日”这一对应关系，不要把其他日期混入；看到4月23日应首先联想到海军，并与题目中相近的年份和月份区分开。"},{"c":6,"t":"choice","no":27,"s":"（ ）是构成国防的基本要素。","a":"AD","o":["常备军","志愿军","解放军","后备力量"],"ai":"国防力量按平时保持与战时动员补充来划分，常备军承担平时防卫任务，后备力量为战时扩充和持续作战提供人力储备，二者缺一不可。志愿军、解放军是具体军队称谓，不是这种基本构成类别，故不选。记忆抓手是“一常一备、平战结合”。"},{"c":6,"t":"choice","no":41,"s":"现代国防的类型，按照性质可分为（ ）","a":"AB","o":["扩张型","自卫型","联合型","中立型"],"ai":"按性质划分，看的是国防的基本取向：是向外扩张，还是以保卫自身为目的，因此选扩张型和自卫型。联合型、中立型虽也是现代国防的常见类型表述，但不属于这一性质维度，容易与题干的限定条件混淆。记忆时抓住“性质看攻守取向”即可区分。"},{"c":6,"t":"choice","no":42,"s":"国防的目的是（ ）","a":"ABCD","o":["捍卫国家的主权","保卫国家的统一","保卫国家的领土完整","保障国家的安全"],"ai":"国防概念的落脚点是保卫国家核心利益，教材表述涵盖主权、统一、领土完整和安全四个方面，四项分别与之对应，故全选。记忆时按“主权—统一—领土—安全”顺序抓关键词，注意捍卫、保卫、保障只是动词搭配不同，不改变含义。"},{"c":6,"t":"choice","no":43,"s":"根据《中华人民共和国国防法》的规定，公民负有以下几个方面的国防义务（ ）","a":"ABCDE","o":["履行服兵役的义务","接受国防教育的义务","保护国防设施的义务","保守国防秘密的义务","协助国防活动的义务"],"ai":"国防法列明的公民国防义务涵盖从直接参与到配合支持的各个层面，五个选项均在其中，故全选。服兵役与接受国防教育侧重公民自身参与和准备，保护设施、保守秘密侧重维护国防安全，协助国防活动侧重配合。可按“服、教、护、守、协”顺序记忆，避免漏选协助与保密两项。"},{"c":6,"t":"choice","no":44,"s":"国防的经济手段主要有哪几种？（ ）","a":"ABCD","o":["国防经济活动","经济动员","经济战","经济制裁"],"ai":"四项都属于运用经济力量服务国防的不同环节：平时通过国防经济活动积累物质基础，战时靠经济动员把资源转入战时轨道，对外则可用经济战和经济制裁削弱对方。可按“平时建设—战时动员—对外斗争”的顺序记忆，易混点是制裁虽常与外交配合，归类上仍属经济手段。"},{"c":6,"t":"choice","no":45,"s":"《中华人民共和国国防法》的使用范围包括（ ）","a":"ABCD","o":["防备和抵抗侵略","制止武装颠覆","保卫国家的主权统一","保卫领土完整和安全"],"ai":"四项共同构成国防法所界定的国防目的，缺一不可：既要防备和抵抗外来侵略，也要制止武装颠覆，最终落到保卫主权统一与领土完整和安全。记忆时按“对外防侵、对内止颠、保主权领土安全”的顺序串联，易混点是只记对外防御而漏掉制止武装颠覆。"},{"c":6,"t":"choice","no":46,"s":"中华人民共和国的武装力量组成部分为（ ）","a":"ABCD","o":["解放军现役部队","解放军预备役部队","警察部队","民兵"],"ai":"存疑在C项。我国武装力量的组成中是“中国人民武装警察部队”，而非泛称的“警察部队”；后者易与公安机关人民警察混淆，后者并不在武装力量组成之列。A、B、D分别对应现役部队、预备役部队和民兵，但C的表述与法定名称不一致，故将C一并选入的ABCD无法确证。","d":1},{"c":6,"t":"choice","no":47,"s":"国防动员按照动员方式分可以分为（ ）","a":"AB","o":["公开动员","秘密动员","战争初期动员","总体动员"],"ai":"按动员方式划分，关键看动员活动是公开进行还是秘密进行，因此选公开动员和秘密动员。战争初期动员着眼于动员所处的时间阶段，总体动员着眼于动员的规模范围，都不是按方式分类。记忆时先问分类标准，再对应选项，避免把不同维度的类别混选。"},{"c":6,"t":"choice","no":48,"s":"关于中国人民解放军预备役部队的描述，正确的是（ ）","a":"BCD","o":["组建于1985年","以现役军人为骨干","以预备役军官、士兵问基础","平时隶属于省军区"],"ai":"预备役部队的构成特点是现役骨干与预备役人员相结合，前者起组织指挥作用，后者构成主体力量，故B、C成立。其平时管理归属在省军区，D也符合教材表述；A所给组建年份与教材不符，应排除。记忆时抓住骨干、基础、平时隶属三点即可。"},{"c":6,"t":"choice","no":49,"s":"以下属于《兵役法》所规定的内容的是（ ）","a":"ABCD","o":["兵役制度的性质","兵员的平实征集","战时兵员动员","高校学生军事训练"],"ai":"《兵役法》既确立兵役制度的性质，也规范兵员在平时如何征集、战时如何动员，并对高校学生军事训练作出规定，四项均在其调整范围内。记忆时可按“性质定总纲、平时与战时分状态、学生军训练特殊群体”的顺序串联，易混点是误以为学生军训不属于兵役法内容。"},{"c":6,"t":"choice","no":50,"s":"关于我国现行的《国防教育法》的描述，正确的是（ ）","a":"ABC","o":["是2001年通过的","第九届全国人大常委会第21次会议上通过的","是第一部国防教育法","是2000年通过的"],"ai":"《国防教育法》于2001年在第九届全国人大常委会第21次会议上通过，是我国第一部国防教育法，故A、B、C正确，D的2000年与通过年份不符。记忆时把“2001年、九届21次、第一部”连成一组，避免与2000年混淆。"},{"c":6,"t":"choice","no":68,"s":"具有中国特色的人民军队建设的理论和原则是（ ）","a":"ABCD","o":["实行集中指导下的民主制度","实行全心全意为人民服务的建军宗旨","确立中国共产党对军队的绝对领导地位","具有服从于人民根本利益的革命纪律"],"ai":"四项均属于人民军队建设的基本原则，分别回答谁领导、为谁建军、如何管理、靠什么约束的问题。其中党的绝对领导是根本，全心全意为人民服务是宗旨，集中指导下的民主制度体现内部民主，革命纪律则以人民根本利益为出发点。记忆时按“党领—为民—民主—守纪”的顺序串联，易与一般军队管理要求区分。"},{"c":6,"t":"choice","no":82,"s":"新世纪国防和军队建设的总要求是：政治合格，军事过硬，______，________，保障有力。（ ）","a":"A","o":["作风优良，纪律严明","管理科学，纪律严明","作风优良，技术精湛","思想上进，装备精良"],"ai":"这是新世纪国防和军队建设总要求的固定表述，依次为政治合格、军事过硬、作风优良、纪律严明、保障有力，中间两项正是A项。B项的管理科学、C项的技术精湛、D项的思想上进与装备精良均非原表述用词，易与日常要求混淆。记忆可按政治、军事、作风、纪律、保障五方面顺序背诵。"},{"c":6,"t":"choice","no":83,"s":"战略按军种划分有（ ）","a":"ABC","o":["陆军战略","海军战略","空军战略","二炮部队战略"],"ai":"按军种划分，战略与陆军、海军、空军三个军种相对应，故选A、B、C。易混点在D：二炮部队虽承担战略任务，但在本题教材的军种划分口径中不单列为一个军种战略，不能因名称带战略性就选入。记忆时先认军种，再对应其战略。"},{"c":6,"t":"choice","no":91,"s":"我国国防的手段包括军事活动，以及与军事有关的（ ）等方面的活动。","a":"ABCDE","o":["政治","经济","外交","科技","教育"],"ai":"我国国防并非单纯的军事行动，而是以军事活动为核心，涵盖与军事相关的多领域综合活动。政治、经济、外交、科技、教育均可服务于防卫目的，因而五项全选。记忆时抓住“军事为核、多域协同”，勿把国防窄化为军队作战。"},{"c":6,"t":"choice","no":92,"s":"在国防法规体系的纵向关系上，依据我国国防立法的权限，通常将国防法规划分为以下哪几个层次：（ ）","a":"ABCDE","o":["《中华人民共和国宪法》中的国防条款","基本国防法律","国防法律","国防法规","国防规章"],"ai":"纵向划分看的是立法权限与效力层级，应由高到低完整排列，不能只选其中几层。宪法中的国防条款居于顶层，其下依次是基本国防法律、国防法律，再到国防法规和国防规章。易混点是把基本国防法律与国防法律合并、或把法规与规章合并，记忆时按“宪—基—法—规—章”顺序记。"},{"c":6,"t":"choice","no":93,"s":"国防法规体系包含的内容，主要包括以下哪几个方面的制度（ ）","a":"ABCD","o":["国防领导","武装力量建设","国防建设事业","军事刑事"],"ai":"国防法规体系覆盖国防活动全过程：先有国防领导的制度安排，再规范武装力量建设与国防建设事业，最后由军事刑事制度提供惩处保障，四项共同构成完整体系，故全选。记忆按“领导—力量—事业—刑事”串联，易混点是只记建设类制度而漏选军事刑事。"},{"c":6,"t":"choice","no":94,"s":"为了加强和完善国家对国防活动的管理，我国加强了国防法制的建设，以下对全国有普遍性指导意义的主要法律有：（ ）","a":"BCD","o":["《中华人民共和国教师法》","《中华人民共和国国防法》","《中华人民共和国兵役法》","《中华人民共和国国防教育法》"],"ai":"国防法制建设服务于国家对国防活动的管理，所列法律应与国防直接相关。国防法、兵役法、国防教育法分别从国防总体、兵役制度和国防教育方面规范国防活动，故选BCD；教师法规范的是教师职业活动，与国防管理无关，应排除。记忆时抓住名称中的“国防”“兵役”关键词即可。"},{"c":6,"t":"choice","no":95,"s":"中国人民解放军制定了《内务条例》、（ ）和《队列条令》三大共同条令。","a":"B","o":["《卫生条令》","《纪律条令》","《服务条令》","《会务条令》"],"ai":"三大共同条令是全军日常管理与行为规范的共同依据，分别管内务秩序、纪律约束和队列动作，因此空缺应为《纪律条令》。记忆时可按“内务管日常、纪律管约束、队列管动作”串联，卫生、服务、会务等属于具体业务或事务范畴，不在三大共同条令之列。"},{"c":6,"t":"choice","no":95,"s":"根据《中华人民共和国国防法》的规定，公民享有的国防权利有（ ）","a":"ABC","o":["对国防建设提出建议的权利","制止和检举危害国防行为的权利","国防活动中经济受损失获得补偿的权利","保守国防秘密的权利"],"ai":"公民国防权利包括参与和保障两类：对国防建设提建议、制止和检举危害国防行为，体现公民参与国防、维护国防利益；国防活动造成经济损失时获得补偿，体现合法权益受保护。保守国防秘密是公民应履行的义务而非权利，D项把义务说成权利，故不选。记忆时先分清权利与义务。"},{"c":6,"t":"choice","no":96,"s":"我军的宗旨是（ ）","a":"B","o":["保卫祖国领土完整","全心全意为人民服务","参加国家建设事业","英勇善战"],"ai":"宗旨回答军队根本上为谁服务、为什么而战。B体现人民军队的性质和根本目的，故为宗旨；A、C更偏向具体职责任务，D是战斗作风要求，都不能替代宗旨。记忆时抓住“宗旨—为人民”这一对应，避免与任务、作风混淆。"},{"c":6,"t":"choice","no":96,"s":"根据《中华人民共和国国防法》的规定，我国公民和组织协助国防活动的主要义务有（ ）","a":"BCD","o":["服兵役和参加民兵组织","为武装力量活动提供便利","支前参战","开展经常性的拥军优属工作，特别是对现役军人及其家属的优待"],"ai":"本题问的是协助国防活动这一项义务的具体内容，而不是公民国防义务的全部。B、C、D分别对应提供便利、支前参战和拥军优属优待，属于协助范畴；A服兵役和参加民兵组织是另一类独立义务，故不选。记忆时先分清大类与子类，避免把所有国防义务都塞进协助活动。"},{"c":6,"t":"choice","no":97,"s":"齐步走行进速度每分钟（ ）步","a":"A","o":["116~122","110~116","170~180","102~108"],"ai":"齐步走行进速度的规定区间是每分钟116～122步，故选A。易混处在相邻区间：110～116步和102～108步都偏慢，170～180步则明显过快；记忆时抓住齐步区间以116为下限、122为上限，避免与相邻数字串位。"},{"c":6,"t":"choice","no":97,"s":"中国国防的历史带给人们的启示是（ ）","a":"ABC","o":["经济发展是国防强大的基础","政治开明是国防巩固的根本","国家的统一和民族的团结是国防强大的关键。","社会历史是劳动人民创造的"],"ai":"国防强弱不只取决于军队本身，经济提供物质基础，政治开明凝聚人心、保障决策与动员，国家统一和民族团结则避免内耗、汇聚力量，三者分别对应基础、根本和关键。D虽为一般性表述，却不是从中国国防历史中直接得出的针对性启示，故排除。记忆时按“经—政—统”顺序对应“基础—根本—关键”。"},{"c":6,"t":"choice","no":98,"s":"男士兵不准留长发、大鬓角和胡须，帽墙外的蓄发不得超过（ ）厘米；女士兵发辫不得过肩，不准烫发。","a":"A","o":["1.5","2.5","3.5","4.5"],"ai":"男士兵仪容要求以整洁利落、便于戴帽为标准，帽墙外蓄发上限为1.5厘米，是四个选项中最严格的一个。女士兵发辫不得过肩、不准烫发与之并列记忆，都是对发长和发型的限制。易混点在于把上限误记为更宽松的数值，抓住军容严整、从严要求即可排除其余选项。"},{"c":6,"t":"choice","no":98,"s":"我国国防建设的宗旨有（ ）","a":"ABC","o":["反对侵略战争，维护世界和平","保卫国家的安全与发展","坚持自卫立场，实行积极防御的战略方针","以结盟的形式联合相关国家进行防卫"],"ai":"我国国防是自卫防御性质的，目标在于保卫国家安全与发展，同时反对侵略、维护和平，战略上坚持自卫和积极防御，因此A、B、C均符合宗旨。D的结盟防卫与我国不结盟的立场相悖，应排除。记忆时抓住“自卫、防御、保安全促发展、不结盟”即可。"},{"c":6,"t":"choice","no":99,"s":"中国人民解放军奖励的项目有嘉奖、三等功、二等功、一等功、（ ）。","a":"A","o":["荣誉称号","特等功","一级英模","四等功"],"ai":"解放军奖励项目按等级由低到高为嘉奖、三等功、二等功、一等功和荣誉称号，题干空缺处正是一等功之上的最高等级，故选荣誉称号。易混点在于误以为功的等级会继续向上设特等功或向下设四等功，实际上三档功之外两端分别是嘉奖与荣誉称号，记住这一序列即可排除干扰项。"},{"c":6,"t":"choice","no":99,"s":"以下属于联盟型国防类型的国家有（ ）","a":"AB","o":["美国","日本","中国","瑞典"],"ai":"参考答案存疑：按国防类型四分法，美国通常是扩张型国防的典型代表，日本才是联盟型，中国为自卫型，瑞典为中立型。参考答案将A美国与B日本一并列为联盟型，与上述分类对应关系不一致，无法确证A成立。","d":1},{"c":6,"t":"choice","no":100,"s":"中国人民解放军处分的项目有警告、严重警告、记过、记大过、降职或者降衔（衔级工资档次）、撤职或者取消士官资格、除名、（ ）。","a":"A","o":["开除军籍","记小过","取消安置资格","口头警告"],"ai":"处分项目按由轻到重排列，题干已列至除名，其后最重的一项是开除军籍，故选A。记忆时可抓住递进顺序：先是警告类、记过类，再到降、撤，最后是除名、开除军籍。记小过、口头警告并非正式处分项目，取消安置资格也不在此列。"},{"c":6,"t":"choice","no":100,"s":"美国的国防类型属于（ ）","a":"AC","o":["扩张型","自卫型","联盟型","中立型"],"ai":"参考答案同时选扩张型和联盟型存疑。教材按国防性质作四分时，美国通常作为扩张型的典型代表，联盟型则主要指借助军事同盟弥补自身力量不足的国家，二者一般是互斥的典型划分。因此C项能否适用于美国与常见教材分类对不上，若原教材未明确作双重归类，不能确证AC。","d":1},{"c":6,"t":"choice","no":101,"s":"国防是国家为了防备和抵抗 ，制止 ，保卫国家主权、统一、领土完整和安全所进行的军事活动。（ ）","a":"A","o":["侵略、武装颠覆","进攻、暴乱","进攻、武装颠覆","侵略、暴乱"],"ai":"本题考国防的定义表述，两个空须按固定搭配填写：防备和抵抗的对象是侵略，制止的对象是武装颠覆，故选A。易混处在近义词替换，进攻范围过泛、暴乱未突出武装颠覆的性质，均非定义原词；记忆时抓外防侵略、内制武装颠覆即可。"},{"c":6,"t":"choice","no":102,"s":"中国的国防类型是（ ）","a":"B","o":["扩张型","自卫型","联盟型","中立型"],"ai":"中国奉行防御性国防政策，国防建设以维护国家主权、安全和发展利益、抵御外来侵略为目的，不谋求扩张，也不依托军事联盟对外作战，故属自卫型。扩张型重对外扩张，联盟型靠同盟体系，中立型强调不参与军事冲突，均与中国国防定位不符，记忆时抓住“防御、自卫”即可。"},{"c":6,"t":"choice","no":103,"s":"一个国家实施国防的主要手段是（ ）","a":"A","o":["使用国家武装力量","发展经济建设","积极外交","加强军事实力"],"ai":"国防的核心是防备和抵抗侵略、保卫主权与领土完整，真正实施时主要依靠国家武装力量的运用，故选A。发展经济、积极外交是与国防相关的支撑活动，加强军事实力是平时建设准备，都不能替代武装力量的实际使用。记忆抓手：建设是备战，使用才是实施。"},{"c":6,"t":"choice","no":104,"s":"以下所列的不属于我国古代的国防工程范畴的是（ ）","a":"D","o":["城池","长城","京杭大运河","兵工厂"],"ai":"城池和长城是古代直接用于防御的工程，京杭大运河虽以运输为主，但在古代也承担军需与兵力调运等国防保障功能，因而三者均在古代国防工程范畴内。兵工厂属于近代工业化兵器生产设施，不是古代国防工程，故选D。易混点在于不能仅把运河看作民用交通工程。"},{"c":6,"t":"choice","no":106,"s":"我国古代的国防工程建设汇总，建设的时间最早，数量最多的是（ ）","a":"A","o":["城池","长城","京杭大运河","海防要塞"],"ai":"城池随早期聚落和都邑的防御需求而出现，时间早于长城、京杭大运河和海防要塞；各地城邑普遍筑城设防，因而数量也最多。易混点是长城名气最大、规模宏大，但题目问的是最早和最多，应选城池，可记为‘先有城，后有长城’。"},{"c":6,"t":"choice","no":111,"s":"是国防强大的基础。 （ ）","a":"D","o":["政治开明","军事科技发展","军队人才培养","经济发展"],"ai":"国防建设需要持续的经费、装备和物资保障，这些都以经济发展提供的物质条件为前提，因此经济发展是国防强大的基础。军事科技发展和军队人才培养同样重要，但它们是建立在经济基础之上的具体支撑；政治开明也不直接构成物质基础。记作先富国、后强军。"},{"c":6,"t":"choice","no":112,"s":"中的国防条款在国防法规体系中居于最高地位。（ ）","a":"A","o":["宪法","国防法规","兵役法","国防教育法"],"ai":"宪法是国家的根本法，其中国防条款是制定其他国防法规的依据，因此在国防法规体系中地位最高。兵役法、国防教育法属于具体国防法律，国防法规是相关规范的统称，均不能高于宪法。记忆时抓住层级顺序：先宪法，后具体法律。"},{"c":6,"t":"choice","no":113,"s":"我国奉行 的国防政策。（ ）","a":"B","o":["扩张性","防御性","自卫性","中立性"],"ai":"我国国防政策的教材表述是防御性，核心是维护国家主权、安全和发展利益，不以扩张为目的，故排除扩张性和中立性。易混点在自卫性：自卫是防御的具体体现，但政策定性的标准说法是防御性，考试均按此词作答，记住“防御性国防政策”这一固定搭配即可。"},{"c":6,"t":"choice","no":114,"s":"《国防法》是哪年开始颁布实施的？（ ）","a":"B","o":["1996","1997","1998","1999"],"ai":"本题考查《国防法》颁布实施的具体年份，属于需要准确记忆的法规时间点。其颁布实施年份为1997年，因此应选B；1996年、1998年和1999年都是相邻年份设置的干扰项。记忆时把“国防法—1997”作为固定搭配，不要凭印象在前后年份之间摇摆。"},{"c":6,"t":"choice","no":115,"s":"国防教育的对象是（ ）。","a":"C","o":["学生","高校学生","全体公民","符合征兵条件的人"],"ai":"国防教育旨在增强全社会的国防观念，其对象不限于在校学习或符合征兵条件的人群，而是覆盖全体公民。学生、高校学生和符合征兵条件的人都只是其中一部分，范围明显过窄，故选C。记忆时抓住“全体”二字，区分总体对象与某一重点群体。"},{"c":6,"t":"choice","no":116,"s":"国防所维护的国家利益主要是（ ）","a":"D","o":["政治利益","经济利益","外交利益","安全利益"],"ai":"国防的根本任务是防备侵略、保卫国家主权、统一、领土完整与安全，因此它维护的国家利益主要是安全利益。政治、经济、外交等利益虽与国防活动有关，但属于相关或间接方面，不是主要指向。记忆时抓住“国防—防卫—安全”这一主线即可区分。"},{"c":6,"t":"choice","no":117,"s":"民兵干部一年内训练时间为（ ）","a":"D","o":["15天","20天","25天","30天"],"ai":"民兵干部既要参加自身军事技能训练，又要承担组织指挥和带训任务，训练要求相对更高，因此一年内训练时间为30天，故选D。记忆时可抓住“干部约一个月”这一抓手，避免与选项中较短的训练时长相混淆，看到民兵干部便对应最长的30天。"},{"c":6,"t":"choice","no":118,"s":"中国人民解放军现设有（ ）个大军区","a":"C","o":["5","6","7"],"ai":"题干问“现设有”多少个大军区，参考答案为7，但七大军区是国防和军队改革前的体制；改革后已调整为五大战区，不再沿用大军区设置。因此答案7与“现设”表述不符，若按现行战区数量理解又与“大军区”名称对不上，需更新题干或答案后才能确证。","d":1},{"c":6,"t":"choice","no":119,"s":"中国人民解放军海军成立于（ ）","a":"A","o":["1949年","1950年","1951年"],"ai":"中国人民解放军海军的成立年份为1949年，因此本题应选A。B项的1950年和C项的1951年都比实际成立年份晚一年或两年，均与史实不符，属于相邻年份的干扰。记忆时可抓住1949年这一时间节点，将海军成立与该年份直接对应，避免在相近年份之间犹豫混淆。"},{"c":6,"t":"choice","no":120,"s":"中国人民解放军现役部队由陆军、海军、空军和（ ）组成。","a":"C","o":["中国人民武装警察部队","民兵","第二炮兵"],"ai":"按教材对现役部队构成的表述，解放军现役部队包括陆军、海军、空军和第二炮兵，故选C。易混点在“现役”二字：武装警察部队不列入这一军种构成，民兵也不属于现役部队，因此A、B均不合题意，记忆时应将四个组成部分作为一组掌握。"},{"c":6,"t":"choice","no":121,"s":"按照《中华人民共和国兵役法》的规定，凡年满（ ）符合服兵役条件的男性公民，除征集服现役者外，编入民兵组织服预备役","a":"B","o":["18岁至25岁","18岁至35岁","18岁至20岁"],"ai":"本题考查服预备役的年龄范围，符合条件且未被征集服现役的男性公民编入民兵组织，其年龄为18岁至35岁，故选B。易混点在上限，18岁至25岁和18岁至20岁范围过窄，不能涵盖全部预备役人员，记忆时抓住成年起编、上限35岁这一宽范围即可。"},{"c":6,"t":"choice","no":122,"s":"每年九月的（ ）个星期六为“全民国防教育日”。","a":"C","o":["第一","第二","第三"],"ai":"全民国防教育日固定在每年九月的第三个星期六，故选C。注意与“九月的第一个星期六”等说法区分，记忆时可抓住“九月—第三个星期六”这一固定搭配，看到月份与星期几的组合先核对序数，避免凭印象选第一或第二。"},{"c":6,"t":"choice","no":127,"s":"由各个层次和各个方面内容的国防法律规范组成的有机整体是指（ ）","a":"D","o":["国防规章","国防法律","国防法规","国防法规体系"],"ai":"题干强调“各个层次、各个方面”与“有机整体”，指向的不是某一部或某一类规范，而是它们构成的系统，故选国防法规体系。易混点在国防法规，它可指具体规范总称，但未突出层次结构与整体性；见“体系、有机整体”优先对应体系概念。"},{"c":6,"t":"choice","no":128,"s":"下列不属于《中华人民共和国国防法》规定的中华人民共和国武装力量的是（ ）","a":"D","o":["中国人民解放军现役部队","预备役部队","中国人民武装警察部队","公务员"],"ai":"本题问“不属于”，需反向排除。解放军现役部队、预备役部队和武装警察部队均是国防法规定的武装力量组成部分，只有公务员属于国家行政工作人员的身份类别，并非武装力量构成。记忆时抓住“现役、预备役、武警”这一组武装力量关键词，与普通职业身份相区分。"},{"c":6,"t":"choice","no":129,"s":"就其动员内容来讲，下列不属于国防动员的是（ ）","a":"C","o":["人民武装力量动员","人民防空动员","国库储备金动用","国防交通动员"],"ai":"按动员内容划分，人民武装力量动员、人民防空动员和国防交通动员都是国防动员的类别，分别对应武装力量、防空和交通方面的动员。国库储备金动用只是具体的资金使用行为，并非一类动员内容，故不属于。记忆时抓住“内容类别”与“具体措施”的区别，避免把保障手段误作动员类型。"},{"c":6,"t":"choice","no":130,"s":"以下不属于学生军训的意义的是（ ）","a":"B","o":["履行兵役义务","准备战争","加强国防后备力量建设","提高学生素质"],"ai":"学生军训的意义可从个人、国家和育人三方面理解：对个人是履行兵役义务，对国防是加强后备力量建设，对学校是提高学生素质，故A、C、D均属其意义。B“准备战争”表述过于直接、宽泛，不是教材概括学生军训意义的条目，题干问“不属于”，应选B。记忆时抓住“义务—后备—素质”三词即可。"},{"c":6,"t":"choice","no":172,"s":"下列（ ）不属于完善国防动员体制中的机制。","a":"D","o":["平战转换机制","军地协调机制","激励补偿机制","全民动员机制"],"ai":"完善国防动员体制强调的是运行机制，平战转换解决平时与战时衔接，军地协调解决军地之间配合，激励补偿解决参与动员的保障激励，三者均为该体制中的机制。全民动员侧重动员的范围和参与主体，并非上述机制之一，故选D。记忆时可按“转换—协调—补偿”串联前三项。"},{"c":6,"t":"choice","no":177,"s":"不属于21世纪整个世界军队建设的发展趋势的是（ ）","a":"D","o":["数字化","小型化","职业化","规模化"],"ai":"21世纪军队建设重在以信息技术提升效能，数字化是其重要方向；同时强调精干高效，兵员规模趋向小型化，并通过职业化提高专业素养。三者都指向质量效能型发展，而规模化强调扩大体量，与精干化趋势相悖，故不属于发展趋势。记忆抓手：数字、小型、职业是提质，规模扩张是增量。"},{"c":6,"t":"choice","no":190,"s":"下列（ ）不利于优化军队编制体制，提高战斗力。","a":"D","o":["保持适度的军队规模","优先发展海空军，加强技术兵种的建设","搞好各军兵种部队的科学编组","增加机关编制，充实部队"],"ai":"优化编制体制重在规模适度、结构合理和编组科学，A、B、C分别对应控制规模、突出海空军与技术兵种、科学编组，均有利于提升战斗力。D中增加机关编制会使机构臃肿、指挥链条变长，与精简机关、充实一线部队的方向相反，故不利于优化。记忆抓手是机关要减、部队要实。"},{"c":6,"t":"choice","no":1,"s":"当今世界各国的国防归纳起来有几种类型（ ）。","a":"ABCD","o":["扩张型","自卫型","联盟型","中立型"],"ai":"本题按国防的目的和对外关系归类，四种类型均在选项中，故全选。扩张型重在向外扩张，自卫型重在保卫自身，联盟型依托结盟共同防卫，中立型则不结盟、保持中立。记忆可抓“扩、自、联、中”，尤其注意联盟型与中立型在是否结盟上正好相反。"},{"c":6,"t":"choice","no":2,"s":"我国武装力量的由哪几部分组成（ ）。","a":"ACD","o":["中国人民解放军","预备役","中国人民武装警察部队","民兵"],"ai":"我国武装力量由中国人民解放军、中国人民武装警察部队和民兵三部分组成，故选A、C、D。预备役容易被误认为独立组成部分，但它不与上述三者并列，故B不选。记忆时可抓“军、警、民”三字，避免把预备役多算一类。"},{"c":6,"t":"choice","no":4,"s":"《中华人民共和国国防教育法》第（ ）条规定:“学校的国防教育是全民国防教育的基础，是实施素质教育的重要内容。”","a":"B","o":["12","13","16","17"],"ai":"本题考查法条原文与条号的对应关系，题干以“基础”和“素质教育”定位学校的国防教育，该表述出自《中华人民共和国国防教育法》第十三条，故选B。记忆时可将“学校—基础—素质教育”作为一组关键词与条号绑定，注意与相邻条号选项区分，避免只记内容而记错出处。"},{"c":6,"t":"choice","no":1,"s":"（ ）实行主席负责制，（ ）为全国武装力量的统帅。","a":"C","o":["国家主席 中央军委主席","国务院 中央军委主席","中央军委 中央军委主席","国务院 国家主席"],"n":"源文件未附选择题答案表，本题答案按教材常识补拟，待与任课教师课件核对。","nl":"核对提示","ai":"源文件未附选择题答案表，本题答案按教材常识补拟，待与任课教师课件核对。","d":1},{"c":6,"t":"choice","no":2,"s":"以下不属于我国的国防政策的是（ ）。","a":"C","o":["坚决捍卫国家主权、安全和发展利益","坚决永不称霸、永不扩张、永不谋求势力范围","坚持结伴不结盟，反对侵略扩张","坚持走中国特色强军之路"],"n":"源文件未附选择题答案表，本题答案按教材常识补拟，待与任课教师课件核对。","nl":"核对提示","ai":"源文件未附选择题答案表，本题答案按教材常识补拟，待与任课教师课件核对。","d":1},{"c":6,"t":"choice","no":4,"s":"我国古代国防整体上的特征是（ ）","a":"C","o":["不断兴盛","不断衰退","盛衰交替","含耻受辱"],"n":"源文件未附选择题答案表，本题答案按教材常识补拟，待与任课教师课件核对。","nl":"核对提示","ai":"源文件未附选择题答案表，本题答案按教材常识补拟，待与任课教师课件核对。","d":1},{"c":6,"t":"choice","no":5,"s":"1921年（ ），中国共产成立。（ ）之后，中国共产党有了自己的武装。","a":"D","o":["1月；南昌起义","7月；武昌起义","1月；武昌起义","7月；南昌起义"],"n":"源文件未附选择题答案表，本题答案按教材常识补拟，待与任课教师课件核对。","nl":"核对提示","ai":"源文件未附选择题答案表，本题答案按教材常识补拟，待与任课教师课件核对。","d":1},{"c":6,"t":"choice","no":6,"s":"国防动员的主体通常指（ ）","a":"B","o":["政府","国家","政治集团","军队"],"n":"源文件未附选择题答案表，本题答案按教材常识补拟，待与任课教师课件核对。","nl":"核对提示","ai":"源文件未附选择题答案表，本题答案按教材常识补拟，待与任课教师课件核对。","d":1},{"c":6,"t":"choice","no":7,"s":"紧紧地和中国人民站在一起，（ ）是中国人民解放军的唯一宗旨，又称建军宗旨。","a":"A","o":["全心全意地为中国人民服务","始终为人民的解放而奋斗","始终同人民群众保持最密切的联系","巩固国防，抵抗侵略，保卫祖国，保卫人民的和平劳动"],"n":"源文件未附选择题答案表，本题答案按教材常识补拟，待与任课教师课件核对。","nl":"核对提示","ai":"源文件未附选择题答案表，本题答案按教材常识补拟，待与任课教师课件核对。","d":1},{"c":6,"t":"choice","no":8,"s":"《中华人民共和国国防法》明确规定：“中华人民共和国的武装力量，是由（ ） 组成”。","a":"B","o":["现役部队、预备役部队","中国人民解放军、中国人民武装警察部队、民兵","陆军、空军、海军","陆军、空军、海军、火箭军"],"n":"源文件未附选择题答案表，本题答案按教材常识补拟，待与任课教师课件核对。","nl":"核对提示","ai":"源文件未附选择题答案表，本题答案按教材常识补拟，待与任课教师课件核对。","d":1},{"c":6,"t":"choice","no":16,"s":"山东省属于哪个战区？","a":"C","o":["东部","中部","北部","南部"],"n":"源文件未附选择题答案表，本题答案按教材常识补拟，待与任课教师课件核对。","nl":"核对提示","ai":"源文件未附选择题答案表，本题答案按教材常识补拟，待与任课教师课件核对。","d":1},{"c":6,"t":"choice","no":23,"s":"党的（ ）首次提出“军民融合式发展”重大战略思想，要求建立和完善军民融合、寓军于民的体系。","a":"B","o":["十六大","十七大","十八大","十九大"],"n":"源文件未附选择题答案表，本题答案按教材常识补拟，待与任课教师课件核对。","nl":"核对提示","ai":"源文件未附选择题答案表，本题答案按教材常识补拟，待与任课教师课件核对。","d":1},{"c":6,"t":"choice","no":25,"s":"党的（ ）以来，党中央提出了全面深化国防和军队的改革。","a":"C","o":["十六大","十七大","十八大","十九大"],"n":"源文件未附选择题答案表，本题答案按教材常识补拟，待与任课教师课件核对。","nl":"核对提示","ai":"源文件未附选择题答案表，本题答案按教材常识补拟，待与任课教师课件核对。","d":1},{"c":6,"t":"choice","no":27,"s":"中国人民解放军现役部队由（ ）组成。","a":"D","o":["陆军、海军、空军、火箭军","陆军、海军、空军、火箭军、联勤保障部队","陆军、海军、空军、火箭军、战略支援部队","陆军、海军、空军、火箭军、战略支援部队、联勤保障部队"],"n":"源文件未附选择题答案表，本题答案按教材常识补拟，待与任课教师课件核对。","nl":"核对提示","ai":"源文件未附选择题答案表，本题答案按教材常识补拟，待与任课教师课件核对。","d":1},{"c":6,"t":"choice","no":32,"s":"国防的主体是（ ）","a":"D","o":["军队","团体","个人","国家"],"n":"源文件未附选择题答案表，本题答案按教材常识补拟，待与任课教师课件核对。","nl":"核对提示","ai":"源文件未附选择题答案表，本题答案按教材常识补拟，待与任课教师课件核对。","d":1},{"c":6,"t":"choice","no":34,"s":"国防类型包括中立型、（ ）。","a":"D","o":["扩张型","自卫型","联盟型","以上都是"],"n":"源文件未附选择题答案表，本题答案按教材常识补拟，待与任课教师课件核对。","nl":"核对提示","ai":"源文件未附选择题答案表，本题答案按教材常识补拟，待与任课教师课件核对。","d":1},{"c":6,"t":"choice","no":36,"s":"火箭军是中国人民解放军新的军种，由第二炮兵发展而来，（ ）年12月31日正式成立，是我国大国地位的战略支撑，是维护国家安全的重要基石，是我国实施核威慑、核反击的主要力量。","a":"D","o":["1985","1995","2005","2015"],"n":"源文件未附选择题答案表，本题答案按教材常识补拟，待与任课教师课件核对。","nl":"核对提示","ai":"源文件未附选择题答案表，本题答案按教材常识补拟，待与任课教师课件核对。","d":1},{"c":6,"t":"choice","no":37,"s":"《中华人民共和国国防教育法》规定每年（ ）第三个星期的星期六为全民国防教育日。","a":"A","o":["9月","8月","7月","10月"],"n":"源文件未附选择题答案表，本题答案按教材常识补拟，待与任课教师课件核对。","nl":"核对提示","ai":"源文件未附选择题答案表，本题答案按教材常识补拟，待与任课教师课件核对。","d":1},{"c":6,"t":"choice","no":40,"s":"（ ）就军民融合发展提出“军民结合，平战结合”方针。","a":"A","o":["邓小平","毛泽东","胡锦涛","习近平"],"n":"源文件未附选择题答案表，本题答案按教材常识补拟，待与任课教师课件核对。","nl":"核对提示","ai":"源文件未附选择题答案表，本题答案按教材常识补拟，待与任课教师课件核对。","d":1},{"c":6,"t":"short","no":1,"s":"名词解释：国防的含义","a":"国防是国家为防备和抵抗侵略，制止武装颠覆和分裂，保卫国家的主权、统一、领土完整、安全和发展利益所进行的军事及与军事有关的政治、经济、外交、科技、教育等方面的活动。","n":"源文件仅标注教材页码p3，释义由同批题库相关题目交叉补全，请与教材原文核对。","nl":"核对提示"},{"c":6,"t":"short","no":1,"s":"简述：国防的职能","a":"源文件未附参考答案，仅标注教材页码p7；请对照教材该处背诵后自评。","n":"源文件只有复习清单与页码，没有参考答案。","nl":"核对提示","ai":"源文件未附参考答案，仅有教材页码，无法核对要点。","d":1},{"c":6,"t":"short","no":2,"s":"名词解释：国防动员","a":"源文件未附释义，仅标注教材页码p47；请对照教材该页背诵后自评。","n":"源文件只有复习清单与页码，没有参考答案。","nl":"核对提示","ai":"源文件未附参考答案，仅有教材页码，无法核对释义。","d":1},{"c":6,"t":"short","no":2,"s":"简述：现代国防的基本类型与特征","a":"源文件未附参考答案，仅标注教材页码p9；请对照教材该处背诵后自评。","n":"源文件只有复习清单与页码，没有参考答案。","nl":"核对提示","ai":"源文件未附参考答案，仅有教材页码，无法核对要点。","d":1},{"c":6,"t":"short","no":3,"s":"名词解释：经济动员","a":"源文件未附释义，仅标注教材页码p52；请对照教材该页背诵后自评。","n":"源文件只有复习清单与页码，没有参考答案。","nl":"核对提示","ai":"源文件未附参考答案，仅有教材页码，无法核对释义。","d":1},{"c":6,"t":"short","no":3,"s":"大学生为什么要军训？","a":"源文件未附参考答案，仅标注教材页码p31；请对照教材该处背诵后自评。","n":"源文件只有复习清单与页码，没有参考答案。","nl":"核对提示","ai":"源文件未附参考答案，仅有教材页码，无法核对要点。","d":1},{"c":6,"t":"short","no":4,"s":"简述：中国特色的武装力量的构成","a":"源文件未附参考答案，仅标注教材页码p39；请对照教材该处背诵后自评。","n":"源文件只有复习清单与页码，没有参考答案。","nl":"核对提示","ai":"源文件未附参考答案，仅有教材页码，无法核对要点。","d":1},{"c":6,"t":"short","no":5,"s":"简述：国防建设的成就","a":"源文件未附参考答案，仅标注教材页码p42；请对照教材该处背诵后自评。","n":"源文件只有复习清单与页码，没有参考答案。","nl":"核对提示","ai":"源文件未附参考答案，仅有教材页码，无法核对要点。","d":1},{"c":6,"t":"short","no":1,"s":"什么是国防法规？","a":"国防法规是指国家为了加强防务，尤其是加强武装力量建设，用法律形式确定并加以国家强制手段保证其实施的行为规则的总称。国防法规是国家法律体系的重要组成部分，是调整国防领域中各种关系、坚持依法治军、前面提高部队战斗力的重要保证，也是做好战争准备、赢得战争胜利的根本保障。"},{"c":6,"t":"short","no":5,"s":"我国公民承担的国防义务主要有哪些？","a":"（1）履行兵役义务；（2）接受国防教育的义务；（3）保护国防设施的义务； （4）保守国防秘密的义务；（5）承担国防科技产生和接受军事订货的义务。"},{"c":6,"t":"short","no":7,"s":"国防动员的主要内容","a":"（1）政治动员；（2）武装力量动员；（3）国民经济动员；（4）人民防控动员；（5）国防交通动员；（6）信息资源动员"},{"c":7,"t":"fill","no":3,"s":"毛泽东军事思想的内容主要包括战争观和军事方法论、____、____、人民战争的战略战术思想和国防建设思想。","a":"人民军队思想；人民战争思想。"},{"c":7,"t":"fill","no":5,"s":"《孙子兵法》作者是____，被称为兵圣。","a":"孙武。"},{"c":7,"t":"fill","no":6,"s":"军事思想的主要内容为____和____。","a":"军事哲学；军事实践的指导原则。"},{"c":7,"t":"fill","no":9,"s":"____是中国现存最早、影响最大、流传最广的兵书，被公认为是“世界第一兵书”。","a":"《孙子兵法》。"},{"c":7,"t":"fill","no":22,"s":"战争与政治的关系：军事是____，政治是____。","a":"现象；本质。"},{"c":7,"t":"choice","no":3,"s":"“功盖三分国，名成八阵图。江流石不转，遗恨失吞吴。”一诗中描述的是谁。（ ）","a":"B","o":["刘备","诸葛亮","孙武","曹操"]},{"c":7,"t":"choice","no":4,"s":"毛泽东是一位伟大的军事家，撰写了大量的军事著作，下列哪一部不是毛泽东所著。（ ）","a":"C","o":["《论持久战》","《战争和战略问题》","《战争论》","《星星之火，可以燎原》"]},{"c":7,"t":"choice","no":11,"s":"关于军事思想的表述正确的是（ ）","a":"ABD","o":["军事思想是关于战争和军队问题的理性认识","军事思想通常包括战争观、战争问题的方XX、战争指导思想、建军指导思想等基本内容。","军事思想来源于军事实践，不能指导军事实践。","军事思想具有鲜明的阶级性。"]},{"c":7,"t":"choice","no":13,"s":"《孙子兵法》是我国历史上经典的军事著作，作者孙武所属年代是（ ）。","a":"A","o":["春秋末年","秦朝","唐朝","宋朝"]},{"c":7,"t":"choice","no":13,"s":"对《孙子兵法》的地位评价正确的有（ ）","a":"ABD","o":["被推崇为“兵学圣典”，在世界军事史上有突出地位","流传广泛，影响深远，在全世界久负盛名","是马克思主义军事科学重要理论的重要来源","是我国古代武学必读的武经七书之一"]},{"c":7,"t":"choice","no":14,"s":"关于《战争论》的评价正确的有（ ）","a":"ABD","o":["既是一部军事理论著作，又是一部哲学著作","是马克思主义军事理论的来源之一","是西方古代军事理论的顶峰之作","奠定了近代西方资产阶级军事学的基础"]},{"c":7,"t":"choice","no":15,"s":"实行人民战争的基本依据是（ ）","a":"ABC","o":["首先要依靠战争正义性质的巨大威力","其次要依靠人民群众在战争中的地位和作用","第三要明确决定战争胜负的因素是人不是物","第四要掌握科学的战略战术"]},{"c":7,"t":"choice","no":16,"s":"关于毛泽东军事思想的历史地位表述正确的有（ ）","a":"ACD","o":["把中国军事思想发展到一个全新的阶段","在新的历史条件下很难再坚持和继续发展","是中国革命战争胜利和国防现代化建设的理论指南","在世界上影响和传播广泛，尤其在第三世界国家中"]},{"c":7,"t":"choice","no":17,"s":"邓小平新时期军队建设思想的基本内容主要有（ ）","a":"ABC","o":["关于国防和军队建设总目标的论述","战争与和平理论的发展","军事战略的调整与发展","确保打赢信息化条件下局部战争思想"]},{"c":7,"t":"choice","no":18,"s":"江泽民国防和军队建设思想的主要内容有（ ）","a":"ACD","o":["新的历史条件下建设什么样的军队，怎样建设军队","怎样保卫国家社会主义建设的伟大胜利","未来打什么样的仗，怎样打仗的问题","围绕“打得赢，不变质”创新和发展我党我军的军事指导理论"]},{"c":7,"t":"choice","no":19,"s":"江泽民国防和军队建设思想的指导意义的理解正确的有（ ）","a":"ABC","o":["是“三个代表”重要思想在军事领域的集中体现","丰富和深化了马克思主义军事理论","是新世纪国防和军队建设的理论指南","明确了新世纪新阶段我国军队的历史使命"]},{"c":7,"t":"choice","no":32,"s":"《孙子兵法》十三篇中的哪一篇论述了慎战思想。（ ）","a":"C","o":["《计篇》","《作战篇》","《火攻篇》","《军争篇》"]},{"c":7,"t":"choice","no":61,"s":"我国古代著名的兵书有：（ ）","a":"AC","o":["孙子兵法","战争论","六韬","战争艺术"]},{"c":7,"t":"choice","no":62,"s":"马克思、恩格斯创立的无产阶级军事理论包括（ ）","a":"ABD","o":["战争根源学说","暴力革命学说","兵役制度学说","人民战争学说"]},{"c":7,"t":"choice","no":63,"s":"对《孙子兵法》评价正确的有（ ）","a":"ABC","o":["词约意丰，博大精深，揭示了战争的一般规律","在军事哲理方面，具有朴素的唯物论和辩证法思想","存有糟粕，夹有某些唯心论和形而上学的成分","是一部记载军事历史为主的军事著作"]},{"c":7,"t":"choice","no":64,"s":"曾受到《孙子兵法》军事思想影响的人有（ ）","a":"ABD","o":["毛泽东","拿破仑","凯撒","克劳塞维茨"]},{"c":7,"t":"choice","no":65,"s":"关于军事思想的理解不正确的是（ ）","a":"C","o":["军事思想是关于战争和军队问题的理性认识","军事思想包括战争观、战争问题的方XX、战争指导思想、建军指导思想等基本内容。","军事思想来源于军事实践，不能指导军事实践。","军事思想具有鲜明的阶级性。"]},{"c":7,"t":"choice","no":65,"s":"毛泽东军事思想的科学含义包括（ ）","a":"ABCD","o":["是毛泽东思想的重要组成部分","是以毛泽东为代表的老一代革命家、军事家集体经验和智慧的结晶","是马克思之一普遍原理同中国革命战争实践相结合的产物","是在长期革命战争中产生的具有中国特色的军事理论"]},{"c":7,"t":"choice","no":66,"s":"军事思想的分类不正确的是（ ）","a":"D","o":["按不同社会历史发展阶段可以划分为古代、近代、现代军事思想。","按阶级属性划分，如资产阶级军事思想","按武器装备发展水平划分，如信息化时代军事思想","按军事领导人划分，如毛泽东军事思想"]},{"c":7,"t":"choice","no":66,"s":"属于《孙子兵法》军事思想的有（ ）","a":"ABCD","o":["避实击虚","攻其无备，出其不意","知彼知己，百战不殆","兵不厌诈"]},{"c":7,"t":"choice","no":67,"s":"那部著作属于外国古代军事思想著作（ ）","a":"A","o":["《高卢战记》","《共产党宣言》","《制空权》","《机械化战争论》"]},{"c":7,"t":"choice","no":67,"s":"下列哪些属于人民战争的战略战术（ ）","a":"ABCD","o":["保存自己，消灭敌人","坚持积极防御，反对消极防御","力求实现歼灭战","采取恰当的作战形式"]},{"c":7,"t":"choice","no":68,"s":"哪一部作品不属于我国古代军事著作（ ）","a":"B","o":["《孙子》","《论持久战》","《司马法》","《六韬》"]},{"c":7,"t":"choice","no":69,"s":"现代西方军事思想最主要的特征是（ ）","a":"A","o":["对先进主战武器的应用给军事领域带来的深刻变革的研究","对帝国主义时代战争的研究","建设无产阶级军队的研究","近现代战争战略战术的研究"]},{"c":7,"t":"choice","no":69,"s":"对红军作战“敌进我退，敌驻我打，敌疲我扰，敌退我追”的“十六字诀”评价正确的是（ ）","a":"ABC","o":["是适应当时情况的有朴素性质的游击战基本原则","是毛泽东对中国革命战争进行理论指导的第一个表现","是我军战略战术体系的第一块基石","是毛泽东军事思想体系成熟的标志"]},{"c":7,"t":"choice","no":70,"s":"人民战争正义性质的巨大威力主要表现在（ ）","a":"BCD","o":["正义战争能推动历史进步","正义战争能动员人民群众广泛参战","正义战争能够得到国际上的广泛同情和援助","正义战争能坚持持久作战"]},{"c":7,"t":"choice","no":71,"s":"对《孙子兵法》评价不正确的是（ ）","a":"D","o":["词约意丰，博大精深，揭示了战争的一般规律","在军事哲理方面，具有朴素的唯物论和辩证法思想","存有糟粕，过分夸大将帅的作用","是马克思主义军事科学重要理论的重要来源"]},{"c":7,"t":"choice","no":72,"s":"对《战争论》评价不正确的是（ ）","a":"C","o":["既是一部军事理论著作，又是一部哲学著作","是马克思主义军事理论的来源之一","是西方古代军事理论的顶峰之作","奠定了近代西方资产阶级军事学的基础"]},{"c":7,"t":"choice","no":73,"s":"《战争论》的作者是（ ）","a":"A","o":["克劳塞维茨","拿破仑","斯大林","艾森豪威尔"]},{"c":7,"t":"choice","no":74,"s":"决定战争胜负的关键因素是（ ）","a":"B","o":["武器的因素","人的因素","经济的因素","政治的因素"]},{"c":7,"t":"choice","no":75,"s":"“政治是不流血的战争，战争是流血的政治”形象地说明（ ）","a":"B","o":["战争与经济的关系","战争与政治的关系","战争的性质","战争的规律"]},{"c":7,"t":"choice","no":76,"s":"把中国军事思想发展到一个全新的阶段，且在第三世界国家产生深远影响的是（ ）","a":"B","o":["孙子兵法","毛泽东军事思想","邓小平新时期军队建设思想","江泽民国防和军队建设思想"]},{"c":7,"t":"choice","no":77,"s":"下列哪一种打法不属于积极防御作战（ ）","a":"D","o":["慎重初战，初战必胜","实行有利条件下的决战，避免不利条件下的决战","每战力求有准备，不打无准备、无把握之战","坚守不出，专心防御"]},{"c":7,"t":"choice","no":78,"s":"邓小平新时期军队建设思想的精髓是（ ）","a":"A","o":["解放思想，实事求是","好制度，好作风，好传统","通过办学校来解决干部问题","讲究技术，加速改进军队的装备"]},{"c":7,"t":"choice","no":79,"s":"和平与发展是当今世界的主题，这一论断是由谁提出来的。（ ）","a":"B","o":["毛泽东","邓小平","江泽民","胡锦涛"]},{"c":7,"t":"choice","no":80,"s":"哪一项不符合邓小平和平解决国际争端的思想方法（ ）","a":"D","o":["暂不谈主权，先进行共同开发","实行“一国两制”","以和平对话代替武力对抗","可以适当牺牲国家主权以求和平"]},{"c":7,"t":"choice","no":81,"s":"对邓小平新时期军队建设思想的历史地位理解不正确的是（ ）","a":"C","o":["是新的历史条件下军徽建设实践经验的科学总结和理论概括","反映了新时期军队建设的基本规律，具有强大的生命力","深刻揭示了新世纪国防和军队建设的特点和规律","具有鲜明的时代性，深刻的实践性和科学的指导性"]},{"c":7,"t":"choice","no":83,"s":"列宁指出，现代战争的根源是（ ）","a":"B","o":["殖民主义","帝国主义","霸权主义","经济利益"]},{"c":7,"t":"choice","no":84,"s":"冷战时期，局部战争的根源是（ ）","a":"C","o":["殖民主义","帝国主义","霸权主义","经济利益"]},{"c":7,"t":"choice","no":85,"s":"《孙子兵法》的作者是（ ）","a":"B","o":["孙权","孙武","孙膑","孙中山"]},{"c":7,"t":"choice","no":86,"s":"《孙子兵法》揭示了战争的一般规律。贯穿始终的军事思想是（ ）","a":"C","o":["避实击虚","弱生于强，强生于弱","知彼知己，百战不殆","兵贵胜，不贵久"]},{"c":7,"t":"choice","no":87,"s":"下列哪句话是毛泽东关于战争与政治的辩证关系的论述。（ ）","a":"C","o":["战争无非是政治通过另一种手段的继续","私有制引起了战争，并且会永远引起战争","政治是不流血的战争，战争是流血的政治","帝国主义是现代战争的根源"]},{"c":7,"t":"choice","no":89,"s":"把战争目的和作战手段辩证地统一起来的原则。（ ）","a":"C","o":["依靠人民群众进行战争","不打无准备之仗","保存自己，消灭敌人","先打分散孤立之敌，后打集中强大之敌"]},{"c":7,"t":"choice","no":90,"s":"“有些国际上的领土争端，可以先不谈主权，先进行共同开发”，这个观点是谁提出来的（ ）","a":"B","o":["毛泽东","邓小平","江泽民","胡锦涛"]},{"c":7,"t":"choice","no":92,"s":"从古到今发生的战争的基本起因和根本目的最终是为了（ ）","a":"D","o":["政治利益","民族利益","人民利益","经济利益"]},{"c":7,"t":"choice","no":93,"s":"既不能因为军队的现代化程度提高了，就完全照搬别人的军事理论，也不能因为还是打人民战争，就原封不动地照搬过去的一套战略战术。这种军事思想属于（ ）","a":"C","o":["传统的人民战争思想","毛泽东的人民战争思想","现代条件下的人民战争思想","新世纪新阶段的人民战争思想"]},{"c":7,"t":"choice","no":94,"s":"创新和发展我党我军的军事指导理论，必须围绕解决哪两个历史性课题（ ）","a":"C","o":["和平与发展","人和物","打得赢，不变质","科技与人才"]},{"c":7,"t":"choice","no":173,"s":"（ ）是构成国防的两大基本要素。","a":"B","o":["军事理论和战略战术思想","常备军和后备力量","国防科技和国防工业","常备军和国防科技"]},{"c":7,"t":"choice","no":194,"s":"我党领导的人民战争在指导艺术和作战方法上表现的突出特点是（ ）","a":"B","o":["重视将帅","灵活机动","积极防御","依靠群众"],"n":"源文件题干内嵌答案为D，与文末答案表B不一致，本题按答案表判分，待核实。","nl":"核对提示","ai":"源文件题干内嵌答案为D，与文末答案表B不一致，本题按答案表判分，待核实。","d":1},{"c":7,"t":"choice","no":4,"s":"（ ）是强军的必由之路，必须推进军队组织形态现代化，构建中国特色现代军事力量体系，完善中国特色社会主义军事制度。","a":"D","o":["训练","教育","创新","改革"]},{"c":7,"t":"choice","no":3,"s":"中国政府郑重承诺“永不称霸，不争霸，不搞军事扩张”，属于积极防御（ ）国防","a":"A","o":["自卫型","扩张型","中立型","联盟型"],"n":"源文件未附选择题答案表，本题答案按教材常识补拟，待与任课教师课件核对。","nl":"核对提示","ai":"源文件未附选择题答案表，本题答案按教材常识补拟，待与任课教师课件核对。","d":1},{"c":7,"t":"choice","no":9,"s":"中国古代军事思想成熟繁荣的时期（ ）。","a":"B","o":["夏、商、西周时期","春秋战国时期","秦、汉时期","唐、宋时期"],"n":"源文件未附选择题答案表，本题答案按教材常识补拟，待与任课教师课件核对。","nl":"核对提示","ai":"源文件未附选择题答案表，本题答案按教材常识补拟，待与任课教师课件核对。","d":1},{"c":7,"t":"choice","no":10,"s":"习近平强军思想的指导作用是 （ ）","a":"D","o":["指明了强军兴军的方向","是国防和军队建设的科学指导","强化了军队和军人的使命担当","以上都是"],"n":"源文件未附选择题答案表，本题答案按教材常识补拟，待与任课教师课件核对。","nl":"核对提示","ai":"源文件未附选择题答案表，本题答案按教材常识补拟，待与任课教师课件核对。","d":1},{"c":7,"t":"choice","no":19,"s":"中国古代军事思想萌生成型的时期（ ）。","a":"A","o":["夏、商、西周时期","春秋战国时期","秦、汉时期","唐、宋时期"],"n":"源文件未附选择题答案表，本题答案按教材常识补拟，待与任课教师课件核对。","nl":"核对提示","ai":"源文件未附选择题答案表，本题答案按教材常识补拟，待与任课教师课件核对。","d":1},{"c":7,"t":"choice","no":20,"s":"海湾战争爆发后，（ ）就提出要研究现代战争","a":"C","o":["毛泽东","邓小平","江泽民","胡锦涛"],"n":"源文件未附选择题答案表，本题答案按教材常识补拟，待与任课教师课件核对。","nl":"核对提示","ai":"源文件未附选择题答案表，本题答案按教材常识补拟，待与任课教师课件核对。","d":1},{"c":7,"t":"choice","no":28,"s":"中国古代军事思想系统完善的时期（ ）。","a":"D","o":["夏、商、西周时期","春秋战国时期","秦、汉时期","宋元明清时期"],"n":"源文件未附选择题答案表，本题答案按教材常识补拟，待与任课教师课件核对。","nl":"核对提示","ai":"源文件未附选择题答案表，本题答案按教材常识补拟，待与任课教师课件核对。","d":1},{"c":7,"t":"choice","no":29,"s":"江泽民在 （ ）年明确提出，要把军事斗争准备的基点放在打赢现代技术特别是高技术条件下的局部斗争。这是军事斗争准基点的根本性转变。","a":"A","o":["1993","1994","1995","1996"],"n":"源文件未附选择题答案表，本题答案按教材常识补拟，待与任课教师课件核对。","nl":"核对提示","ai":"源文件未附选择题答案表，本题答案按教材常识补拟，待与任课教师课件核对。","d":1},{"c":7,"t":"choice","no":38,"s":"明确党在新时期的强军目标是建设一支（ ）的人民军队。","a":"D","o":["听党指挥","能打胜仗","作风优良","以上都对"],"n":"源文件未附选择题答案表，本题答案按教材常识补拟，待与任课教师课件核对。","nl":"核对提示","ai":"源文件未附选择题答案表，本题答案按教材常识补拟，待与任课教师课件核对。","d":1},{"c":7,"t":"short","no":4,"s":"名词解释：军事思想","a":"军事思想是关于战争、军队和国防基本问题的理性认识，是人们长期从事军事实践的经验总结和理论概括。","n":"源文件仅标注教材页码p67，释义由同批题库相关题目交叉补全，请与教材原文核对。","nl":"核对提示"},{"c":7,"t":"short","no":5,"s":"名词解释：毛泽东军事思想","a":"毛泽东军事思想是以毛泽东为主要代表的中国共产党人关于当代中国革命战争、革命军队和国防建设的科学理论体系，是马克思列宁主义同中国革命实际相结合的产物，是中国人民革命战争和国防建设实践经验的科学总结。","n":"源文件仅标注教材页码p75，释义由同批题库相关题目交叉补全，请与教材原文核对。","nl":"核对提示"},{"c":7,"t":"short","no":6,"s":"名词解释：邓小平时期军队建设思想","a":"源文件未附释义，仅标注教材页码p100；请对照教材该页背诵后自评。","n":"源文件只有复习清单与页码，没有参考答案。","nl":"核对提示","ai":"源文件未附参考答案，仅有教材页码，无法核对释义。","d":1},{"c":7,"t":"short","no":6,"s":"简述：军事思想的主要特征","a":"源文件未附参考答案，仅标注教材页码p73；请对照教材该处背诵后自评。","n":"源文件只有复习清单与页码，没有参考答案。","nl":"核对提示","ai":"源文件未附参考答案，仅有教材页码，无法核对要点。","d":1},{"c":7,"t":"short","no":7,"s":"简述：毛泽东军事思想特征","a":"源文件未附参考答案，仅标注教材页码p75；请对照教材该处背诵后自评。","n":"源文件只有复习清单与页码，没有参考答案。","nl":"核对提示","ai":"源文件未附参考答案，仅有教材页码，无法核对要点。","d":1},{"c":7,"t":"short","no":8,"s":"简述：毛泽东军事思想的主要内容","a":"源文件未附参考答案，仅标注教材页码p79；请对照教材该处背诵后自评。","n":"源文件只有复习清单与页码，没有参考答案。","nl":"核对提示","ai":"源文件未附参考答案，仅有教材页码，无法核对要点。","d":1},{"c":7,"t":"short","no":9,"s":"为什么战争的本质是政治的继续？","a":"源文件未附参考答案，仅标注教材页码p80；请对照教材该处背诵后自评。","n":"源文件只有复习清单与页码，没有参考答案。","nl":"核对提示","ai":"源文件未附参考答案，仅有教材页码，无法核对要点。","d":1},{"c":7,"t":"short","no":10,"s":"简述：建设一支强大的现代化正规化的革命军队","a":"源文件未附参考答案，仅标注教材页码p109；请对照教材该处背诵后自评。","n":"源文件只有复习清单与页码，没有参考答案。","nl":"核对提示","ai":"源文件未附参考答案，仅有教材页码，无法核对要点。","d":1},{"c":7,"t":"short","no":11,"s":"简述：履行新世纪新阶段我军的历史使命","a":"源文件未附参考答案，仅标注教材页码p128；请对照教材该处背诵后自评。","n":"源文件只有复习清单与页码，没有参考答案。","nl":"核对提示","ai":"源文件未附参考答案，仅有教材页码，无法核对要点。","d":1},{"c":7,"t":"short","no":12,"s":"简述：战略的基本要素","a":"源文件未附参考答案，仅标注教材页码p142；请对照教材该处背诵后自评。","n":"源文件只有复习清单与页码，没有参考答案。","nl":"核对提示","ai":"源文件未附参考答案，仅有教材页码，无法核对要点。","d":1},{"c":7,"t":"short","no":5,"s":"习近平强军思想「十个明确」包括哪些方面？","a":"①强军使命 ⑥强军布局②强军目标 ⑦强军关键③强军之魂 ⑧强军动力④强军之要 ⑨强军保障⑤强军之基 ⑩强军路径","n":"源文件本题题干缺失，仅存答案清单，题干按答案内容补拟，待核实。","nl":"核对提示","ai":"源文件题干缺失，题干为按答案内容补拟，待与教材核对。","d":1},{"c":7,"t":"short","no":3,"s":"当代中国军事思想都包括哪些","a":"毛泽东军事思想、邓小平新时期军队建设思想、江泽民国防和军队建设思想、\n胡锦涛国防和军队建设思想、习近平强军思想"},{"c":8,"t":"fill","no":2,"s":"《中华人民共和国国家安全法》中规定每年____为全民国家安全教育日。","a":"4月15日。"},{"c":8,"t":"fill","no":3,"s":"____是国家安全的根本。","a":"政治安全。"},{"c":8,"t":"fill","no":17,"s":"非传统安全问题包括恐怖活动、大规模群体性事件、自然灾害、事故灾难、____、环境恶化安全威胁等。","a":"境外安全利益威胁。"},{"c":8,"t":"choice","no":5,"s":"大国实力地位的变化导致国际战略格局的演变，当今国际战略格局的样式是（ ）。","a":"D","o":["单极格局","两极格局","多极格局","一超多强"]},{"c":8,"t":"choice","no":6,"s":"目前我国边界地区存在划界争端的主要是在哪里。（ ）","a":"B","o":["中俄边界","中印边界","中越边界","中朝边界"]},{"c":8,"t":"choice","no":11,"s":"中华人民共和国领海面积达（ ）万平方公里。","a":"B","o":["200","300","400","500"]},{"c":8,"t":"choice","no":14,"s":"当今世界格局总体情况是（ ）。","a":"C","o":["两极格局","一超独霸","一超多强","多超多强"]},{"c":8,"t":"choice","no":15,"s":"与我国接壤的国家有（ ）个。","a":"D","o":["11","12","13","14"]},{"c":8,"t":"choice","no":18,"s":"1994年11月16日生效的《联合国海洋法公约》约定，主权国可以划出（ ）公里的专属经济区。","a":"B","o":["100","200","300","400"]},{"c":8,"t":"choice","no":19,"s":"第四十一届世博会于2010年5月1日在（ ）如期开馆。","a":"B","o":["北京","上海","杭州","广州"]},{"c":8,"t":"choice","no":20,"s":"2010年5月12日是举世震惊的汶川特大地震（ ）周年纪念日，全国各地举办纪念活动，悼念逝者，展望未来。","a":"B","o":["一","二","三","四"]},{"c":8,"t":"choice","no":22,"s":"当今世界上战略格局的样式是“一超多强”，下列哪个国家上不属于“多强”的行为。（ ）","a":"B","o":["中国","印度","德国","日本"]},{"c":8,"t":"choice","no":23,"s":"下列哪一个国家是我国的陆上邻国。（ ）","a":"D","o":["日本","白俄罗斯","伊朗","阿富汗"]},{"c":8,"t":"choice","no":29,"s":"下列关于个人反恐的行为措施哪一条的正确的。（ ）","a":"B","o":["随便把自己的电话告诉网友","不要接受来历不明的邮包","发现被袭击后赶紧回家","不要和陌生人说话"]},{"c":8,"t":"choice","no":30,"s":"冷战结束后，世界各主要大国都在调整安全观，印度主张的是安全观是（ ）。","a":"B","o":["绝对安全","制衡安全","借伞安全","互信与合作安全"]},{"c":8,"t":"choice","no":31,"s":"军事战略通常由战略目的和任务及以下哪几个基本要素构成（ ）","a":"ABD","o":["战略方针","战略手段","战略环境","军事力量"]},{"c":8,"t":"choice","no":33,"s":"战略环境是指战略态势，特别是（ ）的总态势。","a":"AD","o":["战争","军事","政治","和平"]},{"c":8,"t":"choice","no":34,"s":"对某一国家的战略指导者来说，在制定战略时最值得关注的有哪些？（ ）","a":"ABCD","o":["国际战略格局","主要国家战略动向","周边安全形势","时代特征"]},{"c":8,"t":"choice","no":35,"s":"国内战略环境是指对筹划、指导军事斗争全局具有重大影响的国内（ ）","a":"AC","o":["社会环境","政治环境","自然环境","经济环境"]},{"c":8,"t":"choice","no":36,"s":"研究国内战略环境应重点把握哪些情况？（ ）","a":"ABD","o":["地理环境","政治环境","军事力量","综合国力"]},{"c":8,"t":"choice","no":37,"s":"格局是指事物在各种力量互相作用下呈现出来的态势，具有以下哪些特征？（ ）","a":"ABCD","o":["层次性","时代性","相对稳定性","依赖性"]},{"c":8,"t":"choice","no":38,"s":"20世纪60年代中后期至80年代末，国际战略格局是（ ）并存时期。","a":"AC","o":["两极格局","多元交叉格局","三角格局","多极格局"]},{"c":8,"t":"choice","no":39,"s":"以下哪些是当代国际战略格局的主要特点或趋势？（ ）","a":"ACD","o":["一超多强","多极格局","四边格局","三圈格局"]},{"c":8,"t":"choice","no":40,"s":"中国在多格局中的作用主要体现在（ ）","a":"ABCD","o":["反对霸权主义","制约强权政治","经济发展示范","构建和谐世界"]},{"c":8,"t":"choice","no":81,"s":"军事力量主要是国家军事力量的性质、职能、构成、规模和（ ）等","a":"ABCD","o":["作战能力","战争潜力","动员机制","发展方向"]},{"c":8,"t":"choice","no":84,"s":"战略环境主要包括国际和国内的政治、经济、军事、外交和（ ）等方面综合形成的客观情况和条件。（ ）","a":"AC","o":["科技","历史","地理","文化"]},{"c":8,"t":"choice","no":86,"s":"国家战略格局的结构包括（ ）在内的国家战略关系的表现形式。","a":"ABC","o":["国际政治","经济","军事","地理"]},{"c":8,"t":"choice","no":87,"s":"区分国际战略格局的不同类型，主要要依据格局的（ ）","a":"AD","o":["内部结构","地理环境","军事对比","外在形态"]},{"c":8,"t":"choice","no":88,"s":"当代一超多强的战略格局中的多强是指（ ）。","a":"ABCD","o":["俄罗斯","欧盟","中国","日本","印度"]},{"c":8,"t":"choice","no":89,"s":"三圈战略格局是指在亚洲以（ ）为代表的政治、军事、经济圈。","a":"ABC","o":["东盟","日本","中国","朝鲜"]},{"c":8,"t":"choice","no":90,"s":"三角格局是指以（ ）为代表的三角格局。","a":"ABC","o":["美国","中国","俄罗斯","日本"]},{"c":8,"t":"choice","no":91,"s":"要造成一种无形和有形的力量，使敌人想打而不敢打，想打又打不起来。这种军事战略被称为（ ）","a":"A","o":["遏制战争","打赢战争","防御战略","和平战略"]},{"c":8,"t":"choice","no":105,"s":"经各朝代多次修建连接，至明代行成了西起嘉峪关，东至山海关，全长 公里的万里长城。（ ）","a":"B","o":["12800","12700","12000","13000"]},{"c":8,"t":"choice","no":107,"s":"1884年至1885年，中法交战，爱国将领 率领的清军取得镇南关大捷。（ ）","a":"A","o":["冯子材","林则徐","丁汝昌","吉鸿昌"]},{"c":8,"t":"choice","no":108,"s":"八国联军于 年，发动了侵华战争。（ ）","a":"B","o":["1895","1900","1901","1911"]},{"c":8,"t":"choice","no":109,"s":"八国联军侵华，清政府战败，清政府与八国为达标的侵略者签订了 。（ ）","a":"A","o":["《辛丑条约》","《天津条约》","《北京条约》","《马关条约》"]},{"c":8,"t":"choice","no":110,"s":"年，中国共产党成立，中国工人阶级开始以自觉的姿态登上历史舞台。（ ）","a":"D","o":["1911","1919","1920","1921"]},{"c":8,"t":"choice","no":125,"s":"影响中国周边安全的主要因素有（ ）","a":"C","o":["祖国的统一，海洋权益争端","祖国的统一，边界争端","祖国的统一，海洋权益争端，边界争端，影响边疆地区的安全的其它原因"]},{"c":8,"t":"choice","no":131,"s":"当前国际战略格局的特点是（ ）","a":"D","o":["单极格局；","多极格局；","两极格局；","一超多强格局"]},{"c":8,"t":"choice","no":132,"s":"我们国家的海洋国土面积是（ ）","a":"B","o":["960万平方千米；","300万平方千米；","1260万平方千米；","43万平方千米"]},{"c":8,"t":"choice","no":133,"s":"与我们国家陆地上相接壤的国家有（ ）","a":"B","o":["13个；","14个；","15个；","16个"]},{"c":8,"t":"choice","no":134,"s":"军事战略主要通过对（ ）的建设和运用来达成既定的政治目的","a":"B","o":["战略方针","军事力量","战略手段","战略环境"]},{"c":8,"t":"choice","no":135,"s":"战略思想是对待军事斗争特别是（ ）的根本立场和态度","a":"B","o":["战略方针","战争问题","战略环境","军事力量"]},{"c":8,"t":"choice","no":136,"s":"对战略环境有直接影响的因素有（ ）","a":"C","o":["国家的地理环境","政治环境","国家的地理环境、政治环境和综合国力状况"]},{"c":8,"t":"choice","no":137,"s":"中国是个陆地大国，陆地与（ ）个国相接壤","a":"A","o":["14","15","16","17"]},{"c":8,"t":"choice","no":139,"s":"在新形势下，中国周边的热点问题是（ ）","a":"C","o":["祖国的统一","朝鲜半岛","朝鲜半岛和印巴之间的对立","钓鱼岛"]},{"c":8,"t":"choice","no":141,"s":"战略重点和枢纽的把握，战略方针的确定，军事力量和斗争方式的运用，战略调整和转变等，这些活动在军事上称为（ ）","a":"B","o":["全面性","谋略性","对抗性","隐蔽性"]},{"c":8,"t":"choice","no":142,"s":"战略环境是指影响国家安全或（ ）的客观情况和条件。","a":"C","o":["政治安全","政治环境","战争全局","战略部署"]},{"c":8,"t":"choice","no":143,"s":"军事战略的决定因素主要有战略思想、战略环境和（ ）","a":"D","o":["战略目的；","战略方阵；","战略手段；","军事力量"]},{"c":8,"t":"choice","no":144,"s":"从国际战略环境的角度看，是什么战争严重损害了现行国际秩序。（ ）","a":"B","o":["阿富汉战争","伊拉克战争","911事件","两伊战争"]},{"c":8,"t":"choice","no":145,"s":"2002年9月，美国正式推出了“（ ）”的战略，放弃了以往只有美国受到直接威胁时才使用武力的原则。","a":"C","o":["遏制战略","大规模报复战略","先发制人","新灵活反应战略"]},{"c":8,"t":"choice","no":146,"s":"以下哪一种是资本主义初期时候的国际战略格局？（ ）","a":"B","o":["两极格局","单极格局","多极格局","多元交叉格局"]},{"c":8,"t":"choice","no":147,"s":"第二次世界大战期间的国际战略格局是（ ）","a":"A","o":["两极格局","单极格局","多极格局","多元交叉格局"]},{"c":8,"t":"choice","no":148,"s":"三圈战略格局是指在欧洲以（ ）为中心的政治、军事、经济圈。","a":"A","o":["德法","德英","英法","德意"]},{"c":8,"t":"choice","no":149,"s":"目前国际战略格局主要呈现的态势和结构应该是（ ）","a":"B","o":["两极","一超多强","多极格局","多元交叉格局"]},{"c":8,"t":"choice","no":150,"s":"今后相当长的时间内世界主要军事力量对比的总体态势是（ ）","a":"A","o":["一超多强","三环格局","五边格局","多极格局"]},{"c":8,"t":"choice","no":151,"s":"我国的陆地边界长度是（ ）","a":"A","o":["2.2万千米","1.8万千米","3万千米","4万千米"]},{"c":8,"t":"choice","no":152,"s":"我国拥有多少平方千米的海洋国土。（ ）","a":"A","o":["300万","200万","400万","500万"]},{"c":8,"t":"choice","no":153,"s":"目前我国地缘方向上的表现为（ ）的不同态势。","a":"A","o":["北稳、南和、东紧、西动","北和、南稳、东紧、西动","北稳、南和、东动、西紧","北和、南稳、东动、西紧"]},{"c":8,"t":"choice","no":154,"s":"我国新的国家安全观是（ ）","a":"A","o":["互信、互利、平等、合作","互重、平等、合作","对外防御体制","构建和谐社会和世界"]},{"c":8,"t":"choice","no":155,"s":"朝鲜核问题六方会谈的第一轮会谈在什么时候。（ ）","a":"B","o":["2004年","2003年","2002年","2005年"]},{"c":8,"t":"choice","no":156,"s":"鲜核问题六方会谈的六方指哪几个国家？（ ）","a":"A","o":["朝鲜、美国、中国、韩国、俄罗斯和日本","朝鲜、美国、中国、印度、俄罗斯和日本","韩国、美国、中国、印度、俄罗斯和日本","韩国、美国、中国、欧孟、俄罗斯和日本"]},{"c":8,"t":"choice","no":157,"s":"我国领土总面积应该是（ ）平方公里。","a":"C","o":["960万","300万","1260万","660万"]},{"c":8,"t":"choice","no":158,"s":"在军事方面, 中国政府贯彻（ ）的反台独斗争总方略。","a":"B","o":["争取和平统一，但不承诺放弃使用武力","文攻武备","一国两制度","武力攻台"]},{"c":8,"t":"choice","no":159,"s":"当代一超多强的战略格局中的多强是指俄罗斯、欧盟、中国和（ ）。","a":"A","o":["日本","印度","美国","朝鲜"]},{"c":8,"t":"choice","no":160,"s":"以下哪一项不是李登辉在位期间的台独声称？（ ）","a":"D","o":["中华民国在台湾","七块论","两国论","统一不是唯一选项"]},{"c":8,"t":"choice","no":175,"s":"现阶段，从国际战略形式和我国周边环境看，我国安全面临的主要威胁是（ ）","a":"A","o":["局部战争","全局战争","武器装备落后","国防力量不够强大"]},{"c":8,"t":"choice","no":178,"s":"（ ）特殊的地理位置和地形，使其成为南亚与中亚和西亚的交通要冲，历来是兵家必争之地。","a":"C","o":["印度","巴基斯坦","阿富汗","伊拉克"]},{"c":8,"t":"choice","no":180,"s":"当今社会是信息社会，（ ）正日益成为国家的经济命脉和战略资源。","a":"C","o":["领土","国力","信息","军事"]},{"c":8,"t":"choice","no":1,"s":"当代国家安全包括政治安全、国土安全、社会安全、网络安全、（ ）经济安全、文化安全、科技安全、生态安全、资源安全、核安全、海外利益安全、生物安全、太空安全、极地安全和深海安全等。","a":"B","o":["军队安全","军事安全","人民安全","情报安全"]},{"c":8,"t":"choice","no":2,"s":"文化安全是指一国的观念形态的文化，如（ ）生存和发展不受威胁的客观状态，它是国家安全的重要组成部分。","a":"ABC","o":["民族精神","政治理念","信仰追求","经济发展"]},{"c":8,"t":"choice","no":4,"s":"（ ）年3月14日，中华人民共和国第十届全国人民代表大会第三次会议通过《反分裂国家法》。","a":"C","o":["1979","1980","2005","2000"]},{"c":8,"t":"choice","no":17,"s":"每年（ ）为全民国家安全教育日","a":"C","o":["5月14日","5月15日","4月15日","4月10日"],"n":"源文件未附选择题答案表，本题答案按教材常识补拟，待与任课教师课件核对。","nl":"核对提示","ai":"源文件未附选择题答案表，本题答案按教材常识补拟，待与任课教师课件核对。","d":1},{"c":8,"t":"choice","no":31,"s":"（ ）日益成为国家安全的“基石”","a":"A","o":["信息安全","外交安全","社会安全","人民安全"],"n":"源文件未附选择题答案表，本题答案按教材常识补拟，待与任课教师课件核对。","nl":"核对提示","ai":"源文件未附选择题答案表，本题答案按教材常识补拟，待与任课教师课件核对。","d":1},{"c":8,"t":"choice","no":39,"s":"（ ）是国家安全的基础","a":"A","o":["经济安全","外交安全","军事安全","人民安全"],"n":"源文件未附选择题答案表，本题答案按教材常识补拟，待与任课教师课件核对。","nl":"核对提示","ai":"源文件未附选择题答案表，本题答案按教材常识补拟，待与任课教师课件核对。","d":1},{"c":8,"t":"short","no":8,"s":"名词解释：中国周边安全环境","a":"源文件未附释义，仅标注教材页码p152；请对照教材该页背诵后自评。","n":"源文件只有复习清单与页码，没有参考答案。","nl":"核对提示","ai":"源文件未附参考答案，仅有教材页码，无法核对释义。","d":1},{"c":8,"t":"short","no":13,"s":"简述：国际战略格局的发展趋势","a":"源文件未附参考答案，仅标注教材页码p149；请对照教材该处背诵后自评。","n":"源文件只有复习清单与页码，没有参考答案。","nl":"核对提示","ai":"源文件未附参考答案，仅有教材页码，无法核对要点。","d":1},{"c":8,"t":"short","no":14,"s":"简述：周边安全问题","a":"源文件未附参考答案，仅标注教材页码p170；请对照教材该处背诵后自评。","n":"源文件只有复习清单与页码，没有参考答案。","nl":"核对提示","ai":"源文件未附参考答案，仅有教材页码，无法核对要点。","d":1},{"c":8,"t":"short","no":2,"s":"请简述当今国际安全形势的特点。","a":"总体安全缓和，局部动荡突出。\n大国博弈较量，军备竞赛不减。\n经济的全球化，出现逆转思潮。\n恐怖势力威胁，多方角色复杂。"},{"c":8,"t":"short","no":4,"s":"中国作为一个社会主义大国，长期是西方国家关注的重点，美国为代表的西方国家是如何对中国进行全方位遏制的？","a":"（一）政治上,加紧实施“西化”“分化”战略。美国是当今世界最大的霸权主义国家,企图以经济实力为后盾,打着“民主”“自由”的幌子,军事威胁、政治渗透两手并用,利用台湾、西藏、香港、人权等问题对我国进行牵制,加大西化、分化的力度。美国统治集团认为,中国日益强大将对美国的利益构成“威胁”。因此,明确将我国列为对手之一,始终对我国怀有敌意。（二）军事上,推行“印太”战略加紧对我国的围堵。美国是当今世界头号军事强国，近年来,利用其绝对的经济和军事优势,加紧对我国进行预防遏制的战略部署。通过强化军事同盟和对我国周边国家进行军事渗透,逐步缩小对我国的军事包围圈,并不断增强在南海区域的军事活动。近年来,美国不断强化战略布局和力量布署,开展一系列针对我国的挑衅遏制行为,成为破坏地区和平发展大势的搅局者。（三）经济上,进行遏制打压,与我国展开贸易战。一是企图将我国纳入美主导的世界经济体系,在攫取经济利益的同时加强对我国的经济渗透和控制;二是以保护知识产权为借口,对中国企业进行无端指责,多次以反倾销为名,征收高额反倾销税,对我国出口企业造成巨大的经济损失:三是在高科技领域对我国实施封锁。（四）利用台湾问题进行战略牵制。近年来,美国更加明目张胆地推行实质上的“一中一台”政策,暗中支持“台独”活动,其目的就是将台湾问题作为牵制中国的重要战略筹码。美国在台湾问题上的立场和政策,是我国实现祖国统一的障碍,也是可能诱发台湾政局动荡的重要根源。"},{"c":8,"t":"short","no":6,"s":"写出至少十个当代国家安全所包括的领域","a":"国民安全、领土安全、主权安全、政治安全、军事安全、经济安全、文化安全、科技安全、生态安全、信息安全、生物安全和核安全等。"},{"c":8,"t":"short","no":8,"s":"总体国家安全观的丰富内涵","a":"答：总体国家安全观以人民安全为宗旨，以政治安全为根本，以经济安全为基础，以军事安全、文化安全和社会安全为保障，以促进国际安全以依托，组成“五位一体”的安全架构。"},{"c":8,"t":"essay","no":1,"s":"“一带一路”是什么？请简述其重要意义","a":"源文件未附参考答案（论述题，言之有理即可）；请结合教材与时事列出要点后自评。","n":"源文件只有题目，没有参考答案。","nl":"核对提示","ai":"源文件未附参考答案，无法核对论述要点。","d":1},{"c":8,"t":"essay","no":2,"s":"如何看待美军驻扎台湾问题。","a":"源文件未附参考答案（论述题，言之有理即可）；请结合教材与时事列出要点后自评。","n":"源文件只有题目，没有参考答案。","nl":"核对提示","ai":"源文件未附参考答案，无法核对论述要点。","d":1},{"c":8,"t":"essay","no":3,"s":"如何看待美国要召集“民主峰会”","a":"源文件未附参考答案（论述题，言之有理即可）；请结合教材与时事列出要点后自评。","n":"源文件只有题目，没有参考答案。","nl":"核对提示","ai":"源文件未附参考答案，无法核对论述要点。","d":1},{"c":9,"t":"fill","no":1,"s":"战争按照使用的武器分为冷兵器战争、热兵器战争、____、核战争、____。","a":"机械化战争；信息化战争。"},{"c":9,"t":"fill","no":8,"s":"____是信息化战争的开端。","a":"海湾战争。"},{"c":9,"t":"fill","no":14,"s":"新军事革命以____为核心。","a":"信息技术。"},{"c":9,"t":"choice","no":7,"s":"1991年海湾战争中，哪种防空导弹成功地拦截住了伊拉克的“飞毛腿”导弹。（ ）","a":"D","o":["“毒刺”","“海麻雀”","“海响尾蛇”","“爱国者”"]},{"c":9,"t":"choice","no":10,"s":"信息化战争使战争进程大大缩短，1999年的科索沃战争共进行了多少天。（ ）","a":"D","o":["18天","42天","44天","78天"]},{"c":9,"t":"choice","no":10,"s":"世界新军事变革对我国军队建设提出的要求是（ ）","a":"ABCD","o":["加速组建新型部队","加速研制新型武器","加速建立新型指挥","加速造就新型人才"]},{"c":9,"t":"choice","no":16,"s":"世界上最早提出“信息战”的是（ ）。","a":"D","o":["拿破仑","毛泽东","克劳塞维茨","沈伟光"]},{"c":9,"t":"choice","no":23,"s":"信息化战争与机械化战争在（ ）方面存在较大差别。","a":"ABC","o":["作战主导要素","作战指挥控制","作战总体效能","作战监督部署"]},{"c":9,"t":"choice","no":25,"s":"电子战争的内容（ ）","a":"ABC","o":["电子侦察与反侦察","电子干扰与反干扰","电子摧毁与反摧毁","电子辐射与反辐射"]},{"c":9,"t":"choice","no":26,"s":"高技术战争使战争进程大大缩短，2003年发生的伊拉克战争共进行了多少天。（ ）","a":"C","o":["18","42","44","78"]},{"c":9,"t":"choice","no":26,"s":"以下属于信息化战争中出现的新的作战方式的有（ ）","a":"BCD","o":["运动战","软杀战","太空战","心理战"]},{"c":9,"t":"choice","no":27,"s":"高技术战争形成的标志是（ ）。","a":"C","o":["马岛战争","科索沃战争","海湾战争","伊拉克战争"]},{"c":9,"t":"choice","no":28,"s":"信息化战争全面形成的标志是（ ）","a":"AD","o":["地面部队的数字化","高技术局部战争的发生","海湾战争的爆发","作战行动方式的非线式一体化"]},{"c":9,"t":"choice","no":30,"s":"1999年2月6日，在美国和北约的压力下，（ ）代表在巴黎附近的朗布依埃举行和平谈判。","a":"AD","o":["塞尔维亚","以色列","南斯拉夫","科索沃阿族"]},{"c":9,"t":"choice","no":58,"s":"新军事变革的奠基阶段是（ ）","a":"C","o":["20世纪60年代","20世纪70年代","20世纪80年代","20世纪90年代"]},{"c":9,"t":"choice","no":59,"s":"被称为信息化条件下的第一场高技术局部战争的是（ ）","a":"B","o":["伊拉克战争","海湾战争","科索沃战争","阿富汗战争"]},{"c":9,"t":"choice","no":60,"s":"当今世界正在进行的新军事变革是一场空前的全维军事革命，其核心是（ ）","a":"C","o":["创新的军事理论","加速组建信息化军队、实现武器装备的信息户和智能化","军事信息化革命","加快体制编制改革"]},{"c":9,"t":"choice","no":61,"s":"2003年伊拉克战争的作战思想是（ ）","a":"C","o":["空地一体","远距离精确打击","全体震慑性打击","精确打击与特种作战相结合"]},{"c":9,"t":"choice","no":62,"s":"采用精确打击特种作战相结合的作战思想的典型战争是（ ）","a":"C","o":["海湾战争","科索沃战争","阿富汗战争","伊拉克战争"]},{"c":9,"t":"choice","no":63,"s":"未来战争是在高技术条件下的局部战争，其核心是（ ）","a":"B","o":["战争形态","信息技术","武器装备","军队素质"]},{"c":9,"t":"choice","no":75,"s":"战争经过了的不同时代有（ ）","a":"ABCD","o":["冷兵器时代","火器时代","机械化战争时代","信息化战争时代"]},{"c":9,"t":"choice","no":76,"s":"信息化战争中，要取得胜利，需要具备（ ）","a":"ABCD","o":["制陆权、制海权","制空权","制天权","制电磁权"]},{"c":9,"t":"choice","no":77,"s":"信息化战争是时代的产物，是世界（ ）等因素作用的结果。ABCDE","a":"ABCDE","o":["政治","经济","科技","军事","文化"]},{"c":9,"t":"choice","no":78,"s":"20世纪80年代以来的局部战争的特点是（ ）","a":"ABC","o":["战争目的有限","战争规模不大","战争持续时间短","电子信息领域的对抗对战争进程影响不大"]},{"c":9,"t":"choice","no":79,"s":"从信息化战争的本质而言，包含了（ ）等方面的含义。","a":"ABD","o":["信息化战争还将是核威慑下的高技术常规战争","武器系统的信息智能化和作战行动的一体化","信息化战争当前已经处于辉煌阶段","信息化战争的性质仍然是政治的暴力继续"]},{"c":9,"t":"choice","no":80,"s":"信息化战争在打击目标的控制上，主要是打击（ ）","a":"ABC","o":["指挥控制枢纽","重要军事设施","重兵集团","前线所有部队"]},{"c":9,"t":"choice","no":161,"s":"拉开信息化战争序幕的时代是（ ）","a":"D","o":["20世纪50年代","20世纪60年代","20世纪70年代","20世纪80年代"]},{"c":9,"t":"choice","no":162,"s":"在信息化战争中，战争消耗巨大的特征表明，一个国家要赢得未来战争主要依靠（ ）","a":"A","o":["国家的综合国力","国家的国际地位","国家的国土面积","国家的武器装备水平"]},{"c":9,"t":"choice","no":163,"s":"信息化战争的主导要素是（ ）","a":"D","o":["物质","精神","技术","信息"]},{"c":9,"t":"choice","no":164,"s":"当前处于信息化战争的（ ）","a":"A","o":["初始阶段","成熟阶段","辉煌阶段","后期阶段"]},{"c":9,"t":"choice","no":165,"s":"（ ）的需要是信息化战争形成的“催产剂”。","a":"B","o":["能源斗争","军事斗争","宗教斗争","政治斗争"]},{"c":9,"t":"choice","no":166,"s":"（ ）战争与20世纪80年代“ 空地—体战”理论所描述的未来战争的形体和方式如出一辙。","a":"D","o":["伊拉克","阿富汗","科索沃","海湾"]},{"c":9,"t":"choice","no":167,"s":"在信息化战争中，（ ）的发展为控制战争提供了相对有效的工具。","a":"D","o":["作战技术","军事理论","军人素质","精确制导武器"]},{"c":9,"t":"choice","no":169,"s":"下面不属于自然战（地球物理战）的作战形式是（ ）","a":"A","o":["在战场上，利用次声波，使敌方部队丧失战斗能力","冬天作战，用人工降雪给敌军作战行动和后勤保障增加困难","抗登陆作战中，采用人工制造海啸、大浪、台风等阻止破坏敌军登陆","防空作战中，用人工降暴雨的方式使敌方飞机不能起降"]},{"c":9,"t":"choice","no":170,"s":"地面部队（ ）和作战行动方式的非线性一体化是信息化战争全面形成的主要标志。","a":"A","o":["数字化","集团化","装备现代化","小型化"]},{"c":9,"t":"choice","no":171,"s":"在未来一段时间，（ ）仍将是引发战争最根本的诱因。","a":"B","o":["经济","政治","科技","军事"]},{"c":9,"t":"choice","no":174,"s":"“海湾战争”以战争实例向人们展示了夺取（ ）的重大意义。","a":"D","o":["制空权","制陆权","制海权","制电磁权"]},{"c":9,"t":"choice","no":176,"s":"下列不是信息化战争的特征的是（ ）","a":"A","o":["战争消耗相对较少","战争可控性强","系统对抗突出","指挥控制自动化"]},{"c":9,"t":"choice","no":179,"s":"下列不属于20世纪80年代以来的局部战争的特点是（ ）","a":"B","o":["战争目的有限","电子信息领域的对抗对战争进程的影响不大","战争持续时间短","战争规模不大"]},{"c":9,"t":"choice","no":181,"s":"1986年，美国对（ ）采取“外科手术”式的空袭作战方式。","a":"A","o":["利比亚","科索沃","阿富汗","伊拉克"]},{"c":9,"t":"choice","no":182,"s":"（ ）战争无论是作战理论的变革、武器装备的使用，还是作战方法的创新，都展现出与以往战争迥然不同的许多新特点。","a":"D","o":["海湾战争","科索沃战争","阿富汗战争","伊拉克战争"]},{"c":9,"t":"choice","no":184,"s":"（ ）世纪是机械化战争诞生和走向辉煌的世纪。","a":"C","o":["18","19","20","21"]},{"c":9,"t":"choice","no":185,"s":"（ ）战争体现了美军的主战武器已经基本上实现了从机械化向信息化的转型。","a":"D","o":["海湾战争","科索沃战争","阿富汗战争","伊拉克战争"]},{"c":9,"t":"choice","no":186,"s":"（ ）战争中有被称为“沙漠军刀”的地面作战。","a":"A","o":["海湾战争","科索沃战争","阿富汗战争","伊拉克战争"]},{"c":9,"t":"choice","no":187,"s":"在各种新的作战方式中，被称为导弹袭击式的是（ ）","a":"A","o":["精确战","点穴战","瘫痪战","软杀战"]},{"c":9,"t":"choice","no":188,"s":"看不见刀光剑影，听不见猛烈的枪炮声，是在一种比较温和的战场环境中，使敌丧失作战能力的作战形式是（ ）","a":"C","o":["电子战","信息战","软杀战","心理战"]},{"c":9,"t":"choice","no":2,"s":"第二次世界大战以（ ）等国为轴心国。","a":"ABC","o":["德国","意大利","日本","美国"]},{"c":9,"t":"choice","no":11,"s":"信息时代典型的战争形态是（ ）","a":"B","o":["机械化战争","信息化战争","冷兵器战争","热兵器战争"],"n":"源文件未附选择题答案表，本题答案按教材常识补拟，待与任课教师课件核对。","nl":"核对提示","ai":"源文件未附选择题答案表，本题答案按教材常识补拟，待与任课教师课件核对。","d":1},{"c":9,"t":"choice","no":12,"s":"（ ）是未来信息战争的核心和支柱","a":"A","o":["电子战","心理战","信息火力战","网络战"],"n":"源文件未附选择题答案表，本题答案按教材常识补拟，待与任课教师课件核对。","nl":"核对提示","ai":"源文件未附选择题答案表，本题答案按教材常识补拟，待与任课教师课件核对。","d":1},{"c":9,"t":"choice","no":13,"s":"（ ）技术的发展变化是军事革命的基础。","a":"B","o":["物质","科技","军事","信息"],"n":"源文件未附选择题答案表，本题答案按教材常识补拟，待与任课教师课件核对。","nl":"核对提示","ai":"源文件未附选择题答案表，本题答案按教材常识补拟，待与任课教师课件核对。","d":1},{"c":9,"t":"choice","no":14,"s":"新军事革命的（ ）是将工业时代军事体系改造成信息时代军事体系，内容是以信息化为核心，全面改造军队的武器装备、组织结构、军事理论、军事训练以及后勤保障方式等，最终建立起信息化新型体系。","a":"A","o":["实质","目的",".性质","作用"],"n":"源文件未附选择题答案表，本题答案按教材常识补拟，待与任课教师课件核对。","nl":"核对提示","ai":"源文件未附选择题答案表，本题答案按教材常识补拟，待与任课教师课件核对。","d":1},{"c":9,"t":"choice","no":21,"s":"（ ）就是指在获得制信息权的条件下，运用精确制导武器对敌方实施精确打击的一种作战样式。","a":"A","o":["精确战","信息战","情报战","电子战争"],"n":"源文件未附选择题答案表，本题答案按教材常识补拟，待与任课教师课件核对。","nl":"核对提示","ai":"源文件未附选择题答案表，本题答案按教材常识补拟，待与任课教师课件核对。","d":1},{"c":9,"t":"choice","no":22,"s":"电子战主要包括（ ）、电子进攻、电子侦查三部分。","a":"B","o":["电子信息","电子防御","电子侦察","电子干扰"],"n":"源文件未附选择题答案表，本题答案按教材常识补拟，待与任课教师课件核对。","nl":"核对提示","ai":"源文件未附选择题答案表，本题答案按教材常识补拟，待与任课教师课件核对。","d":1},{"c":9,"t":"choice","no":24,"s":"高新技术运用于军事，使军事技术装备实现了“跨时代的飞跃”，推动了军事领域以（","a":"A","o":["）为核心的新军事革命。\nA.信息技术","科学技术","高新技术","武装技术"],"n":"源文件未附选择题答案表，本题答案按教材常识补拟，待与任课教师课件核对。","nl":"核对提示","ai":"源文件未附选择题答案表，本题答案按教材常识补拟，待与任课教师课件核对。","d":1},{"c":9,"t":"short","no":10,"s":"信息化战争的基本特征","a":"（1）使用的武器装备不仅是个体平台；（2）“敌人”不一定有血有肉；（3）战场不仅在陆地、空中和海洋；（4）前方与后方、军人与平民难分；（5）战争理念不再是攻城略地和占领制高点。"},{"c":9,"t":"short","no":11,"s":"新军事革命的主要内容","a":"（1）武器装备智能化；（2）体制机制扁平化；（3）战争形态信息化（4）作战行动精确化。"},{"c":10,"t":"fill","no":7,"s":"信息化作战平台按作战运用的范围可分为：____、____、____等。","a":"陆战信息化作战平台；海战信息化作战平台；空战信息化作战平台。"},{"c":10,"t":"choice","no":1,"s":"军事应用技术按其完成的军事任务的性质可分为（ ）","a":"ABC","o":["战略武器装备技术","战役战术武器装备技术","军事系统工程技术","电子对抗技术"]},{"c":10,"t":"choice","no":2,"s":"军事高技术的突出特征有（ ）","a":"ABCD","o":["发展的超前性","效果的突袭性","应用的双重性","系统的综合性"]},{"c":10,"t":"choice","no":3,"s":"军事高技术对军队建设的影响是（ ）","a":"ABCD","o":["压缩军队规模，提高军队质量","军队结构不断优化","军队人员构成不断变化","军队整体素质大幅度提高"]},{"c":10,"t":"choice","no":4,"s":"现代侦察监视技术按照侦察活动方式可分为（ ）","a":"AC","o":["武装侦察","地面侦察","技术侦察","战略导弹侦察"]},{"c":10,"t":"choice","no":5,"s":"声纳是接收水中声波的装置，主要用于（ ）","a":"ABCD","o":["对水下或水面目标的搜索","用于水声对抗","对水下武器的制导","对水下武器的控制"]},{"c":10,"t":"choice","no":6,"s":"现代航空侦察的设备主要有（ ）","a":"ABCD","o":["有人驾驶侦察机","无人驾驶侦察机","侦察直升机","预警机"]},{"c":10,"t":"choice","no":7,"s":"一枚完整的导弹由哪些要素组成（ ）","a":"ABCD","o":["战斗部","动力装置","制导系统","本身是一个飞行器"]},{"c":10,"t":"choice","no":8,"s":"隐身战术已经广泛应用于现代作战飞机，下列哪种型号的飞机不是隐身飞机。（ ）","a":"B","o":["B-2","B-52","F-22","F-117"]},{"c":10,"t":"choice","no":8,"s":"按照作战使命可以将巡航导弹分为（ ）","a":"CD","o":["海射型巡航导弹","陆射型巡航导弹","战略巡航导弹","战术巡航导弹"]},{"c":10,"t":"choice","no":9,"s":"下列哪个国家目前还没有拥有核武器。（ ）","a":"C","o":["巴基斯坦","印度","日本","朝鲜"]},{"c":10,"t":"choice","no":9,"s":"精确制导弹药主要有（ ）","a":"ABCD","o":["制导炸弹","制导炮弹","制导地雷","制导鱼雷"]},{"c":10,"t":"choice","no":12,"s":"对先进主战武器的应用给军事领域带来的深刻变革的研究，成为近现代西方军事思想最主要的特征，其主要的技术标志是哪些（ ）","a":"BCD","o":["火药","机械化武器","核武器","高技术武器"]},{"c":10,"t":"choice","no":21,"s":"信息化武器系统中武器的战斗效能有（ ）","a":"ABCD","o":["火力","机动力","突击力和防护力","电子信息处理能力"]},{"c":10,"t":"choice","no":22,"s":"从信息化武器系统的结构看，主要包括（ ）","a":"ABCD","o":["信息化智能弹药","信息化作战平台","数字化单兵作战系统","综合军事信息系统"]},{"c":10,"t":"choice","no":24,"s":"发射火箭升空需要达到第一宇宙速度才能克服地球引力，这个速度为（ ）。","a":"A","o":["7.9千米/秒","9.7千米/秒","11.2千米/秒","16.7千米/秒"]},{"c":10,"t":"choice","no":24,"s":"信息化武器装备引起了军队（ ）的结构变化。","a":"AD","o":["组织结构","人员数量","人员性别比例","人员素质"]},{"c":10,"t":"choice","no":25,"s":"我国目前已建成了三个卫星发射中心，下列哪一个地方不是。（ ）","a":"B","o":["太原","西安","西昌","酒泉"]},{"c":10,"t":"choice","no":28,"s":"下列不属于我国海军五大兵种的是（ ）。","a":"C","o":["潜艇部队","陆战队","电子对抗队","岸防兵"]},{"c":10,"t":"choice","no":29,"s":"美国在对阿富汗塔利班作战中，使用了（ ）侦察定位技术。","a":"ABCD","o":["KH-11、KH-12“锁眼”系列照相侦察卫星","无人侦察机","激光光标定位仪","全球卫星定位导航系统"]},{"c":10,"t":"choice","no":31,"s":"对抗红外制导的导弹采用下列哪种干扰最直接有效。（ ）","a":"C","o":["通信干扰","雷达干扰","光电干扰","计算机病毒干扰"]},{"c":10,"t":"choice","no":33,"s":"GPS卫星导航定位系统至少需要几颗卫星才能准确进行定位。（ ）","a":"B","o":["两颗","三颗","四颗","五颗"]},{"c":10,"t":"choice","no":35,"s":"军事高技术的体系结构是由科学技术体系中面向军事应用的那部分技术科学和工程技术所组成的，它包括（ ）","a":"C","o":["基础科学、技术科学","技术科学和工程技术","军事基础技术和军事应用技术","军用光电技术和军用航天技术"]},{"c":10,"t":"choice","no":36,"s":"当代高技术包含了信息技术群、新材料技术群、新能源技术群、生物技术群、海洋技术群和航天技术群，其中基础是（ ）","a":"C","o":["新能源技术群","信息技术群","新材料技术群","生物技术群"]},{"c":10,"t":"choice","no":37,"s":"高技术武器装备的运用大大扩展了诸军兵种协同作战和联合作战的范围，使战争发展为（ ）","a":"D","o":["空地一体","海空一体","海陆空一体","海、陆、空、天、电磁五维一体"]},{"c":10,"t":"choice","no":38,"s":"远程警戒雷达的探测距离是（ ）","a":"C","o":["200-300千米","300-500千米","500-4000千米","4000千米以上"]},{"c":10,"t":"choice","no":39,"s":"炮兵声测侦察的理论基础是（ ）","a":"B","o":["电视技术","双耳效应","物理场变化","物体对无线电波的反射特性"]},{"c":10,"t":"choice","no":40,"s":"以下属于无人驾驶侦察机的是（ ）","a":"B","o":["美国的U-2R","美国的“捕食者”号","俄罗斯的米格-25侦察机","美国的SR-71"]},{"c":10,"t":"choice","no":41,"s":"创造武器系统采用制导技术的先例的标志时间是（ ）","a":"D","o":["20世纪70年代","第四次中东战争","海湾战争","第二次世界大战末期纳粹德国制造的V1、V2导弹"]},{"c":10,"t":"choice","no":42,"s":"惯性导弹的特点是（ ）","a":"B","o":["制导精度较高，制导精度小于10米","能独立进行工作、不受气象条件的影响、抗干扰能力、隐蔽性好","可以全天候、全季节工作，制导精度约30米","不受人工或电磁场的干扰，自主性强，稳定性好，定位精度高"]},{"c":10,"t":"choice","no":43,"s":"下面属于导弹的是（ ）","a":"D","o":["人造卫星","制导炸弹","火箭弹","火箭助飞的鱼雷"]},{"c":10,"t":"choice","no":44,"s":"将导弹分为反坦克导弹、反舰导弹、反潜导弹、反飞机导弹、弹道导弹和反卫星导弹的划分依据是（ ）","a":"B","o":["按发射点与目标位置的关系","按攻击活动目标的类型","按飞行弹道","按作战作用"]},{"c":10,"t":"choice","no":45,"s":"中程导弹的射程为（ ）","a":"B","o":["1000千米","1000-3000千米","3000-8000千米","8000千米"]},{"c":10,"t":"choice","no":46,"s":"洲际导弹的射程为（ ）","a":"B","o":["大于6000千米","大于8000千米","大于10000千米","大于12000千米"]},{"c":10,"t":"choice","no":47,"s":"可以有效防可见光探测，也具有防紫外、近红外探测性能的是（ ）","a":"D","o":["天然伪装技术","烟雾伪装技术","人工遮障伪装技术","迷彩伪装技术"]},{"c":10,"t":"choice","no":48,"s":"被称为“王牌技术”的是（ ）","a":"B","o":["伪装技术","隐身技术","精确制导技术","航天技术"]},{"c":10,"t":"choice","no":49,"s":"以下不属于红外隐身技术内容的是（ ）","a":"C","o":["改变目标的红外辐射特性，即改变目标表面各处的辐射率分布","降低目标的红外辐射强度，即通常多说的热抑制技术","改进外形设计","调节红外辐射的传播途径（包括光谱转换技术"]},{"c":10,"t":"choice","no":50,"s":"航天技术的基础是（ ）","a":"A","o":["运载器技术","航天器技术","空间技术","地面测控技术"]},{"c":10,"t":"choice","no":51,"s":"第一宇宙速度也叫环绕速度，具体为（ ）","a":"B","o":["7.6千米/秒时","7.9千米/秒时","11.2千米/秒时","16.7千米/秒时"]},{"c":10,"t":"choice","no":51,"s":"军事应用技术的内容非常广泛，按军事技术应用领域和应用者划分，有（ ）","a":"ABCD","o":["陆军技术","空军技术","战备导弹部队技术","军兵种通用技术"]},{"c":10,"t":"choice","no":52,"s":"以下属于空间探测器的是（ ）","a":"A","o":["载人飞船","航天器","人造地球卫星","航天飞机"]},{"c":10,"t":"choice","no":52,"s":"按照科学分类方法，科学技术的体系结构通常划分为（ ）","a":"ABD","o":["基础科学","技术科学","通信技术","工程技术"]},{"c":10,"t":"choice","no":53,"s":"现代军事上有“千里眼”和“顺风耳”之称的是（ ）","a":"D","o":["飞船","火箭","雷达","卫星"]},{"c":10,"t":"choice","no":53,"s":"高技术相对于常规技术具有（ ）","a":"AB","o":["高创造","高增值性","高竞争性和渗透性","高风险性"],"n":"源文件题干内嵌答案为ABCD，与文末答案表AB不一致，本题按答案表判分，待核实。","nl":"核对提示","ai":"源文件题干内嵌答案为ABCD，与文末答案表AB不一致，本题按答案表判分，待核实。","d":1},{"c":10,"t":"choice","no":54,"s":"现代战争中，电子对抗的主要形式是（ ）","a":"D","o":["战略侦察","直接侦察","反电子侦察","电子干扰与反干扰"]},{"c":10,"t":"choice","no":54,"s":"军事高技术对现代战争的影响有（ ）","a":"ACD","o":["高技术武器装备将明显改变现代战场与作战行动","军队结构将不断优化","高技术武器装备将强制性地引起作战方式的变革","军事高技术在战争中的广泛应用，加速了作战指挥体系的变革"]},{"c":10,"t":"choice","no":55,"s":"被称为动能武器的“眼睛”的是（ ）","a":"B","o":["超高速发射装置","探测系统","制导系统","射弹"]},{"c":10,"t":"choice","no":55,"s":"以下属于空军的部队兵种的是（ ）","a":"ABCD","o":["航空兵","地空导弹兵","高射炮兵","空降兵"]},{"c":10,"t":"choice","no":56,"s":"目前，世界上正在进行研制或已在部署的战区动能武器主要是（ ）","a":"A","o":["火箭型","电磁型","微波型","电热型"]},{"c":10,"t":"choice","no":56,"s":"现代侦察监视技术按照侦察监视所采取的手段可分为（ ）","a":"ABCD","o":["观察","窃听","火力侦察","雷达侦察"]},{"c":10,"t":"choice","no":57,"s":"用隐形飞机或其他无人飞行器运载，偷偷飞临敌国上空撒布，使敌军武器加速腐蚀，进而丧失作战能力的武器是（ ）","a":"C","o":["人工消云消雾武器","人工控制雷电","永久性的化学雨武器","太阳武器"]},{"c":10,"t":"choice","no":57,"s":"影响侦察监视技术的基本因素有（ ）","a":"ABC","o":["目标的特征信息","地形地物","气象条件","军人的品格、素质"]},{"c":10,"t":"choice","no":58,"s":"电子侦察技术的主要手段有（ ）","a":"ABCD","o":["设立地面电子侦听站","使用电子侦察飞机","电子侦察船","电子侦察卫星和投放式侦察设备"]},{"c":10,"t":"choice","no":59,"s":"光电侦察装备获得的地域和目标图象、数据可以用于（ ）","a":"ABCD","o":["观察和记录","显示在荧光屏上供间接观察","记录在胶片或录象带上供事后分析","通过数据传输系统传至千里以外的信息中心"]},{"c":10,"t":"choice","no":60,"s":"现代光电侦察装备在军事上可用于战场侦察、战役侦察和战略侦察，具体可用于（ ）","a":"ABCD","o":["探测和跟踪洲际导弹的发射","监控空中、地面和地下核武器爆炸试验","探测和监视敌方部队和单兵的活动","探测和跟踪战术导弹和飞机的来袭"]},{"c":10,"t":"choice","no":64,"s":"第四代导弹的发展时间为（ ）","a":"B","o":["20世纪50年代末至60年代中期","70年代开始","60年代中期至70年代出","20世纪40年代中至50年代末"]},{"c":10,"t":"choice","no":71,"s":"1998年5月，（ ）等国短短几天内进行了多次核试验。","a":"AB","o":["印度","巴基斯坦","以色列","伊朗"]},{"c":10,"t":"choice","no":72,"s":"电子信息处理能力战斗效能的提高主要依靠电子信息系统对目标的（ ）","a":"ABD","o":["识别","制导、指挥","战斗部件威力加大","控制能力增强"]},{"c":10,"t":"choice","no":73,"s":"从信息化武器装备体系看，主要包括（ ）","a":"ABCDE","o":["探测预警","指挥控制","精确打击","作战支援","勤务保障"]},{"c":10,"t":"choice","no":74,"s":"信息化战场上军队行动的“大脑和中枢神经”是指集（ ）于一体的指挥控制系统。","a":"ABCDEF","o":["指挥","控制","通信","计算机","情报","监视和侦察"]},{"c":10,"t":"choice","no":85,"s":"当前世界军备竞赛逐步加剧，2007年美国宣布在（ ）部署导弹防御系统。","a":"AC","o":["捷克","韩国","波兰","日本"]},{"c":10,"t":"choice","no":123,"s":"第二炮兵组建于（ ）年7月1日。","a":"C","o":["1949","1964","1966","1968"]},{"c":10,"t":"choice","no":124,"s":"“第二炮兵”的名字是由（ ）亲自给它命名的。","a":"C","o":["毛泽东","朱德","周恩来","林彪"]},{"c":10,"t":"choice","no":126,"s":"我国军用高技术发展始于20世纪（ ）年代中期","a":"B","o":["70","60","50"]},{"c":10,"t":"choice","no":183,"s":"NMD是（ ）的缩写。","a":"A","o":["国家导弹防御系统","战区导弹防御系统","全球定位系统","安全防卫系统"]},{"c":10,"t":"choice","no":189,"s":"微电子技术和计算机技术的迅速发展，使军队作战指挥能够实现（ ）指挥。","a":"A","o":["自动化","整体化","有效化","协调化"]},{"c":10,"t":"choice","no":1,"s":"精确制导武器是指采用精确制导技术，直接命中概率在（ ）以上的武器。","a":"D","o":["70%","60%","80%","50%"]},{"c":10,"t":"choice","no":4,"s":"全球四大卫星导航系统分别是（ ）。","a":"ABCD","o":["北斗","GPS","伽俐略","格洛纳斯"]},{"c":10,"t":"choice","no":15,"s":"激光武器是利用激光的能量直接摧毁目标或使其直接失去战斗力的（ ）武器。","a":"A","o":["定向能","动能","次声波","基因"],"n":"源文件未附选择题答案表，本题答案按教材常识补拟，待与任课教师课件核对。","nl":"核对提示","ai":"源文件未附选择题答案表，本题答案按教材常识补拟，待与任课教师课件核对。","d":1},{"c":10,"t":"choice","no":35,"s":"美国在（ ）部署“萨德”导弹防御系统，可以比较完整、全面地监视中国和俄罗斯。","a":"C","o":["日本","澳大利亚","韩国","菲律宾"],"n":"源文件未附选择题答案表，本题答案按教材常识补拟，待与任课教师课件核对。","nl":"核对提示","ai":"源文件未附选择题答案表，本题答案按教材常识补拟，待与任课教师课件核对。","d":1},{"c":10,"t":"short","no":9,"s":"名词解释：军事高技术含义","a":"源文件未附释义，仅标注教材页码p179；请对照教材该页背诵后自评。","n":"源文件只有复习清单与页码，没有参考答案。","nl":"核对提示","ai":"源文件未附参考答案，仅有教材页码，无法核对释义。","d":1},{"c":10,"t":"short","no":10,"s":"名词解释：精确制导武器","a":"精确制导武器是指采用精确制导技术，直接命中概率在50%以上的武器；特点是命中精度高、作战效能高、射程远、作战效费比较高。","n":"源文件仅标注教材页码p187，释义由同批题库相关题目交叉补全，请与教材原文核对。","nl":"核对提示"},{"c":10,"t":"short","no":11,"s":"名词解释：巡航导弹的定义","a":"巡航导弹（飞航式导弹）是在大气层中飞行的导弹，由气动升力、空气喷气发动机的推力和导弹的重力决定其飞行弹道，弹体需要有弹翼，形状有点像飞机。","n":"源文件仅标注教材页码p189，释义由同批题库相关题目交叉补全，请与教材原文核对。","nl":"核对提示"},{"c":10,"t":"short","no":12,"s":"名词解释：隐身防伪技术","a":"源文件未附释义，仅标注教材页码p194；请对照教材该页背诵后自评。","n":"源文件只有复习清单与页码，没有参考答案。","nl":"核对提示","ai":"源文件未附参考答案，仅有教材页码，无法核对释义。","d":1},{"c":10,"t":"short","no":14,"s":"名词解释：军用卫星与侦察卫星","a":"源文件未附释义，仅标注教材页码p209；请对照教材该页背诵后自评。","n":"源文件只有复习清单与页码，没有参考答案。","nl":"核对提示","ai":"源文件未附参考答案，仅有教材页码，无法核对释义。","d":1},{"c":10,"t":"short","no":15,"s":"名词解释：信息化战争的定义","a":"信息化战争是信息时代战争的基本形态，是在信息技术主导下，以信息化武器装备和信息系统为支撑进行的战争。","n":"源文件仅标注教材页码p240，释义由同批题库相关题目交叉补全，请与教材原文核对。","nl":"核对提示"},{"c":10,"t":"short","no":15,"s":"简述：军事高技术的主要领域","a":"源文件未附参考答案，仅标注教材页码p179；请对照教材该处背诵后自评。","n":"源文件只有复习清单与页码，没有参考答案。","nl":"核对提示","ai":"源文件未附参考答案，仅有教材页码，无法核对要点。","d":1},{"c":10,"t":"short","no":16,"s":"简述：军事高技术的分类","a":"源文件未附参考答案，仅标注教材页码p180；请对照教材该处背诵后自评。","n":"源文件只有复习清单与页码，没有参考答案。","nl":"核对提示","ai":"源文件未附参考答案，仅有教材页码，无法核对要点。","d":1},{"c":10,"t":"short","no":17,"s":"简述：军事高技术对现代化战争的的影响","a":"源文件未附参考答案，仅标注教材页码p183；请对照教材该处背诵后自评。","n":"源文件只有复习清单与页码，没有参考答案。","nl":"核对提示","ai":"源文件未附参考答案，仅有教材页码，无法核对要点。","d":1},{"c":10,"t":"short","no":18,"s":"简述：精确制导武器的组成及分类","a":"源文件未附参考答案，仅标注教材页码p187；请对照教材该处背诵后自评。","n":"源文件只有复习清单与页码，没有参考答案。","nl":"核对提示","ai":"源文件未附参考答案，仅有教材页码，无法核对要点。","d":1},{"c":10,"t":"short","no":5,"s":"信息化装备的分类?","a":"信息化装备的分类，按功能可分为信息化主战武器系统和信息系统两大类。从作战体系的角度，可分为信息化作战平台、指挥信息系统和信息化杀伤武器。"},{"c":10,"t":"short","no":12,"s":"新概念武器主要有哪些","a":"新概念武器主要包括：激光武器、动能拦截弹、粒子束武器、微波武器、电炮、环境武器和次声波武器。"},{"c":11,"t":"choice","no":34,"s":"空袭报警发出后，民众必须迅速疏散隐蔽，怎样判断空袭报警的声响。（ ）","a":"A","o":["呜6秒6停6秒","呜6秒6停6秒","呜6秒6停6秒","呜6秒6停6秒"],"n":"源文件选项有重复/残缺（多个选项文字相同），本题按源文件原样保留，待核实。","nl":"核对提示","ai":"源文件选项有重复/残缺（多个选项文字相同），本题按源文件原样保留，待核实。","d":1},{"c":12,"t":"fill","no":11,"s":"人民军队的性质是____、____、____。","a":"党的军队；人民的军队；社会主义国家的军队。","ai":"三空对应人民军队性质的三个层面：第一空强调其由党领导，故是党的军队；第二空强调其来自人民、为人民服务，故是人民的军队；第三空强调其保卫社会主义国家政权，故是社会主义国家的军队。记忆时按党、人民、国家顺序记，不要只写人民军队这一称谓。"},{"c":12,"t":"choice","no":32,"s":"战略的主要特点有（ ）","a":"ABCE","o":["全局性","对抗性","谋略性","预见性","相对稳定性"],"ai":"参考答案选ABCE而排除D存疑。战略是立足当前、筹划未来战争全局的方略，须预判形势与对手行动，预见性通常与全局性、对抗性、谋略性、相对稳定性并列为其主要特点；题干也未给出限定为某四项说法的条件，故D未选依据不足，疑似漏选，需核对教材原文后再定。","d":1},{"c":12,"t":"choice","no":70,"s":"冷战时期军事思想的最大特征是以什么为技术标志的（ ）","a":"C","o":["火药","机械化武器","核武器","信息化武器"],"ai":"冷战时期的军事思想围绕大国对抗与威慑展开，核武器的巨大毁伤力使其成为决定战略平衡的核心技术标志。火药和机械化武器是更早阶段的标志，信息化武器则对应冷战结束后的新阶段。记忆时按火药、机械化、核武器、信息化依次对应军事思想演进即可。"},{"c":12,"t":"choice","no":82,"s":"战略按社会历史时期划分，可分为（ ）","a":"ABC","o":["古代战略","近代战略","现代战略","当代战略"],"ai":"本题考查的是既定的三类划分，而不是按日常语感罗列所有时期词。古代、近代、现代依次对应战略发展的不同历史阶段，构成并列分类；当代未被列为与三者并列的一类，故排除。记忆抓手是古、近、现三段递进，看到当代要警惕近义干扰。"},{"c":12,"t":"choice","no":140,"s":"在军领域里，层次最高，指挥的范围最广，各项工作的“龙头”和总纲，各种活动的依据是（ ）","a":"B","o":["战术","战略","方针","政策"],"ai":"战略着眼军事全局和长远目标，层次最高、覆盖范围最广，因而是各项军事工作的总纲和行动依据。战术侧重局部、具体战斗行动，层次低于战略；方针、政策虽有指导作用，但题干限定在军事指挥的最高层面，指向更明确的是战略。记忆时抓住‘全局最高为战略，局部具体为战术’即可。"},{"c":12,"t":"choice","no":168,"s":"在信息化战争中，（ ）可避免战火的外延和战争的升级。","a":"A","o":["高技术武器装备","信息的有效畅通","先进的军事理论","后勤保障的完善"],"ai":"参考答案A存疑。高技术武器装备主要提升打击射程、精度与杀伤效能，题干未给出精确打击、限定目标等关键条件，不能直接推出其必然避免战火外延和战争升级；相反，B信息有效畅通可通过减少误判、强化指挥控制来解释战争可控，至少同样成立。因此未选选项并非确实不成立，A的唯一性无法确证，疑似答案与题干不匹配或题干缺少限定条件。","d":1}];
+      var CHAPTERS = {
+        6: "第六章 中国国防", 7: "第七章 军事思想", 8: "第八章 国家安全",
+        9: "第九章 现代战争", 10: "第十章 信息化装备", 11: "第十一章 人民防空", 12: "新增题库"
+      };
+      var TYPE_LABEL = { fill: "填空题", choice: "选择题", tf: "判断题", short: "简答题", essay: "论述题" };
+      var TYPE_SHORT = { fill: "填空", choice: "选择", tf: "判断", short: "简答", essay: "论述" };
+      var LETTERS = ["A", "B", "C", "D", "E", "F"];
+      var TYPE_FILTERS = [
+        { key: "all", label: "全部题型" },
+        { key: "choice", label: "选择" },
+        { key: "single", label: "单选" },
+        { key: "multi", label: "多选·不定项" },
+        { key: "fill", label: "填空" },
+        { key: "tf", label: "判断" },
+        { key: "short", label: "简答" },
+        { key: "essay", label: "论述" }
+      ];
+
+      var settings = { chapter: "all", type: "all", order: "seq", count: "all" };
+      var round = null; /* {list, states, idx, title, poolSettings} */
+
+      function $(id) { return document.getElementById(id); }
+      function esc(s) {
+        return String(s == null ? "" : s)
+          .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+      }
+      function matchType(q, f) {
+        if (f === "all") return true;
+        if (f === "single") return q.t === "choice" && q.a.length === 1;
+        if (f === "multi") return q.t === "choice" && q.a.length > 1;
+        return q.t === f;
+      }
+      function matchChapter(q, c) { return c === "all" || q.c === Number(c); }
+      function pool() {
+        return QUESTIONS.filter(function (q) {
+          return matchChapter(q, settings.chapter) && matchType(q, settings.type);
+        });
+      }
+      function shuffled(arr) {
+        var a = arr.slice();
+        for (var i = a.length - 1; i > 0; i--) {
+          var j = Math.floor(Math.random() * (i + 1));
+          var t = a[i]; a[i] = a[j]; a[j] = t;
+        }
+        return a;
+      }
+      function scopeTitle() {
+        var ch = settings.chapter === "all" ? "全部章节" : CHAPTERS[settings.chapter];
+        var tp = TYPE_FILTERS.filter(function (x) { return x.key === settings.type; })[0].label;
+        return ch + " · " + tp + (settings.order === "random" ? " · 随机" : " · 顺序");
+      }
+
+      /* ---------- 设置页 ---------- */
+      function renderSetup() {
+        $("totalCount").textContent = QUESTIONS.length;
+        $("doubtfulCount").textContent = QUESTIONS.filter(function (q) { return q.d; }).length;
+
+        var chKeys = ["all"].concat(Object.keys(CHAPTERS));
+        $("chapterChips").innerHTML = chKeys.map(function (k) {
+          var n = QUESTIONS.filter(function (q) { return matchChapter(q, k) && matchType(q, settings.type); }).length;
+          var label = k === "all" ? "全部章节" : CHAPTERS[k];
+          return '<button type="button" class="chip" data-chapter="' + k + '" aria-pressed="' +
+            (settings.chapter === k) + '"' + (n === 0 ? " disabled" : "") + ">" +
+            esc(label) + '<span class="cnt">' + n + " 题</span></button>";
+        }).join("");
+
+        $("typeChips").innerHTML = TYPE_FILTERS.map(function (f) {
+          var n = QUESTIONS.filter(function (q) { return matchChapter(q, settings.chapter) && matchType(q, f.key); }).length;
+          return '<button type="button" class="chip" data-type="' + f.key + '" aria-pressed="' +
+            (settings.type === f.key) + '"' + (n === 0 ? " disabled" : "") + ">" +
+            esc(f.label) + '<span class="cnt">' + n + "</span></button>";
+        }).join("");
+
+        Array.prototype.forEach.call($("orderSeg").children, function (b) {
+          b.setAttribute("aria-pressed", settings.order === b.dataset.order);
+        });
+        Array.prototype.forEach.call($("countSeg").children, function (b) {
+          b.setAttribute("aria-pressed", settings.count === b.dataset.count);
+        });
+
+        var total = pool().length;
+        var take = settings.count === "all" ? total : Math.min(Number(settings.count), total);
+        $("setupSummary").innerHTML = total === 0
+          ? "当前组合没有题目，请换一个章节或题型。"
+          : "本轮共 <strong>" + take + " 题</strong>（符合条件 " + total + " 题，题目不重复）";
+        $("startBtn").disabled = total === 0;
+        $("startBtn").textContent = total === 0 ? "开始刷题" : "开始刷题（" + take + " 题）";
+      }
+
+      function show(view) {
+        $("setupView").hidden = view !== "setup";
+        $("quizView").hidden = view !== "quiz";
+        $("resultView").hidden = view !== "result";
+        window.scrollTo(0, 0);
+      }
+
+      /* ---------- 本轮 ---------- */
+      function newState() {
+        return { selected: [], text: "", revealed: false, graded: false, correct: false };
+      }
+      function startRound(list, title) {
+        round = {
+          list: list,
+          states: list.map(newState),
+          idx: 0,
+          title: title,
+          settingsSnapshot: JSON.parse(JSON.stringify(settings))
+        };
+        show("quiz");
+        renderQuestion();
+      }
+      function startFromSettings() {
+        var p = pool();
+        if (!p.length) return;
+        var list = settings.order === "random" ? shuffled(p) : p.slice();
+        if (settings.count !== "all") list = list.slice(0, Number(settings.count));
+        startRound(list, scopeTitle());
+      }
+      function stats() {
+        var answered = 0, correct = 0, seen = 0;
+        round.states.forEach(function (s) {
+          if (s.graded) { answered++; if (s.correct) correct++; }
+          else if (s.revealed) seen++;
+        });
+        return { total: round.list.length, answered: answered, correct: correct, wrong: answered - correct, seen: seen };
+      }
+      function isSelf(q) { return q.t === "fill" || q.t === "short" || q.t === "essay"; }
+
+      function answerText(q) {
+        if (q.t === "choice") {
+          return q.a.split("").map(function (L) {
+            var i = LETTERS.indexOf(L);
+            return L + (q.o && q.o[i] ? ". " + q.o[i] : "");
+          }).join("；");
+        }
+        if (q.t === "tf") return q.a === "√" ? "正确（√）" : "错误（×）";
+        return q.a;
+      }
+      function explBlocks(q) {
+        var blocks = [];
+        if (q.e) blocks.push({ lab: "源解析", text: q.e, warn: false });
+        if (q.n) blocks.push({ lab: q.nl || "易错点／核对提示", text: q.n, warn: false });
+        if (q.ai) blocks.push({ lab: q.d ? "存疑原因" : "AI解析", text: q.ai, warn: !!q.d });
+        /* 去掉与已有内容完全相同或被包含的重复块（如存疑原因与核对提示同文） */
+        return blocks.filter(function (b, i) {
+          return !blocks.some(function (o, j) {
+            return j !== i && o.text.length >= b.text.length && o.text.indexOf(b.text) !== -1 &&
+              (o.text.length > b.text.length || j < i);
+          });
+        });
+      }
+      function explHTML(q) {
+        var blocks = explBlocks(q);
+        var h = '<div class="expl"><h3>解析</h3>';
+        if (!blocks.length) {
+          h += '<p class="block none">本题暂无解析，以参考答案为准。</p>';
+        } else {
+          h += blocks.map(function (b) {
+            return '<p class="block"><span class="lab' + (b.warn ? " warn" : "") + '">' +
+              esc(b.lab) + "</span>" + esc(b.text) + "</p>";
+          }).join("");
+          if (blocks.some(function (b) { return b.lab === "AI解析"; })) {
+            h += '<p class="block ai-note">AI解析仅供理解参考，以参考答案为准。</p>';
+          }
+        }
+        return h + "</div>";
+      }
+
+      function renderQuestion() {
+        var q = round.list[round.idx];
+        var s = round.states[round.idx];
+        var st = stats();
+        $("quizTitle").textContent = round.title;
+        $("quizStats").textContent = "第 " + (round.idx + 1) + " / " + st.total + " 题 · 已答 " +
+          st.answered + " · 答对 " + st.correct;
+        $("progressFill").style.width = (st.total ? (st.answered / st.total) * 100 : 0) + "%";
+        $("prevBtn").disabled = round.idx === 0;
+        $("nextBtn").disabled = round.idx === st.total - 1;
+
+        var h = '<div class="qmeta"><span class="badge type">' + TYPE_LABEL[q.t] + "</span>" +
+          "<span>" + esc(CHAPTERS[q.c]) + " · 原题号 " + TYPE_SHORT[q.t] + q.no + "</span>" +
+          (q.d ? '<span class="badge">答案待核实</span>' : "") + "</div>";
+        h += '<p class="stem serif">' + esc(q.s) + "</p>";
+
+        if (q.t === "choice") {
+          if (!s.graded) h += '<p class="hint">单选或多选：可能一个或多个正确，选全才算对，选好后点「提交答案」。</p>';
+          h += '<div class="options" role="group" aria-label="选项">' + q.o.map(function (opt, i) {
+            var L = LETTERS[i];
+            var sel = s.selected.indexOf(L) !== -1;
+            var isAns = q.a.indexOf(L) !== -1;
+            var cls = "option";
+            var mark = "";
+            if (s.graded && isAns) { cls += " right"; mark = '<span class="mark" aria-hidden="true">✓</span>'; }
+            else if (s.graded && sel) { cls += " wrong"; mark = '<span class="mark" aria-hidden="true">✕</span>'; }
+            else if (sel) cls += " sel";
+            return '<button type="button" class="' + cls + '" data-letter="' + L + '" aria-pressed="' + sel +
+              '" aria-label="选项 ' + L + "：" + esc(opt) + '"' + (s.graded ? " disabled" : "") +
+              '><span class="letter">' + L + '</span><span class="otext">' + esc(opt) + "</span>" + mark + "</button>";
+          }).join("") + "</div>";
+        } else if (q.t === "tf") {
+          h += '<div class="tfrow" role="group" aria-label="判断对错">' +
+            ["√", "×"].map(function (v) {
+              var sel = s.selected.indexOf(v) !== -1;
+              var cls = "option";
+              if (s.graded && q.a === v) cls += " right";
+              else if (s.graded && sel) cls += " wrong";
+              else if (sel) cls += " sel";
+              return '<button type="button" class="' + cls + '" data-letter="' + v + '" aria-pressed="' + sel +
+                '" aria-label="判断为' + (v === "√" ? "正确" : "错误") + '"' + (s.graded ? " disabled" : "") +
+                ">" + (v === "√" ? "✓ 正确" : "✕ 错误") + "</button>";
+            }).join("") + "</div>";
+        } else {
+          h += '<textarea class="answer-input" id="selfInput" placeholder="先在心里或纸上列出要点，也可以写在这里（可不写），再点「看答案」对照自评。" aria-label="我的作答（可选）"' +
+            (s.revealed ? " readonly" : "") + ">" + esc(s.text) + "</textarea>";
+        }
+
+        /* 反馈区 */
+        if (isSelf(q) && s.revealed) {
+          h += '<div class="feedback" aria-live="polite">';
+          if (s.graded) {
+            h += '<p class="verdict ' + (s.correct ? "ok" : "no") + '">' +
+              (s.correct ? "✓ 自评答对" : "✕ 自评答错") + "</p>";
+          }
+          h += '<div class="answer-box"><span class="lab">参考答案</span>' + esc(q.a) + "</div>";
+          h += '<p class="selfgrade-lab">对照参考答案，自评一下' + (s.graded ? "（可改判）" : "") + "</p>";
+          h += '<div class="btn-row">' +
+            '<button type="button" class="btn-self good" id="selfRight" aria-pressed="' + (s.graded && s.correct) + '">我答对了</button>' +
+            '<button type="button" class="btn-self bad" id="selfWrong" aria-pressed="' + (s.graded && !s.correct) + '">我答错了</button></div>';
+          if (s.graded) h += explHTML(q);
+          h += "</div>";
+        } else if (!isSelf(q) && s.graded) {
+          h += '<div class="feedback" aria-live="polite">' +
+            '<p class="verdict ' + (s.correct ? "ok" : "no") + '">' +
+            (s.correct ? "✓ 回答正确" : "✕ 回答错误") + "</p>" +
+            '<div class="answer-box"><span class="lab">正确答案</span>' + esc(answerText(q)) + "</div>" +
+            explHTML(q) + "</div>";
+        }
+
+        /* 主操作 */
+        h += '<div class="actions">';
+        if (!s.graded && !isSelf(q)) {
+          h += '<button type="button" class="btn-primary" id="submitBtn"' +
+            (s.selected.length ? "" : " disabled") + ">提交答案</button>";
+        } else if (!s.revealed && isSelf(q)) {
+          h += '<button type="button" class="btn-primary" id="revealBtn">看答案</button>';
+        } else if (s.graded) {
+          var allDone = st.answered === st.total;
+          if (allDone) {
+            h += '<button type="button" class="btn-primary" id="finishBtn">查看本轮结果</button>';
+          } else if (round.idx < st.total - 1) {
+            h += '<button type="button" class="btn-primary" id="goNextBtn">下一题</button>';
+          } else {
+            h += '<button type="button" class="btn-primary" id="goCardBtn">答题卡（还有 ' +
+              (st.total - st.answered) + " 题未答）</button>";
+          }
+        }
+        h += "</div>";
+
+        $("qcard").innerHTML = h;
+        bindQuestion(q, s);
+      }
+
+      function scrollFeedback() {
+        var fb = document.querySelector(".feedback");
+        if (!fb) return;
+        var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        fb.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "nearest" });
+      }
+      function gotoIdx(i) {
+        round.idx = Math.max(0, Math.min(round.list.length - 1, i));
+        renderQuestion();
+        window.scrollTo(0, 0);
+      }
+
+      function bindQuestion(q, s) {
+        Array.prototype.forEach.call(document.querySelectorAll(".option[data-letter]"), function (btn) {
+          btn.addEventListener("click", function () {
+            if (s.graded) return;
+            var v = btn.dataset.letter;
+            if (q.t === "tf") {
+              s.selected = [v];
+            } else {
+              var i = s.selected.indexOf(v);
+              if (i === -1) s.selected.push(v); else s.selected.splice(i, 1);
+            }
+            renderQuestion();
+          });
+        });
+        var input = $("selfInput");
+        if (input) input.addEventListener("input", function () { s.text = input.value; });
+
+        var submit = $("submitBtn");
+        if (submit) submit.addEventListener("click", function () {
+          if (!s.selected.length || s.graded) return;
+          var mine = s.selected.slice().sort().join("");
+          var right = q.t === "tf" ? q.a : q.a.split("").sort().join("");
+          s.graded = true;
+          s.revealed = true;
+          s.correct = mine === right;
+          renderQuestion();
+          scrollFeedback();
+        });
+        var reveal = $("revealBtn");
+        if (reveal) reveal.addEventListener("click", function () {
+          s.revealed = true;
+          renderQuestion();
+          scrollFeedback();
+        });
+        var sr = $("selfRight"), sw = $("selfWrong");
+        if (sr) sr.addEventListener("click", function () {
+          s.graded = true; s.correct = true; renderQuestion(); scrollFeedback();
+        });
+        if (sw) sw.addEventListener("click", function () {
+          s.graded = true; s.correct = false; renderQuestion(); scrollFeedback();
+        });
+        var gn = $("goNextBtn");
+        if (gn) gn.addEventListener("click", function () { gotoIdx(round.idx + 1); });
+        var fb2 = $("finishBtn");
+        if (fb2) fb2.addEventListener("click", showResult);
+        var gc = $("goCardBtn");
+        if (gc) gc.addEventListener("click", openCard);
+      }
+
+      /* ---------- 答题卡 ---------- */
+      function openCard() {
+        $("cardGrid").innerHTML = round.list.map(function (q, i) {
+          var s = round.states[i];
+          var cls = s.graded ? (s.correct ? "good" : "bad") : (s.revealed ? "seen" : "");
+          if (i === round.idx) cls += " cur";
+          var label = "第 " + (i + 1) + " 题" + (s.graded ? (s.correct ? "，答对" : "，答错") : s.revealed ? "，已看答案未自评" : "，未答");
+          return '<button type="button" class="' + cls.trim() + '" data-idx="' + i +
+            '" aria-label="' + label + '">' + (i + 1) + "</button>";
+        }).join("");
+        Array.prototype.forEach.call($("cardGrid").children, function (b) {
+          b.addEventListener("click", function () {
+            closeCard();
+            gotoIdx(Number(b.dataset.idx));
+          });
+        });
+        $("cardOverlay").hidden = false;
+        var cur = $("cardGrid").querySelector(".cur");
+        if (cur) cur.scrollIntoView({ block: "center" });
+      }
+      function closeCard() { $("cardOverlay").hidden = true; }
+
+      /* ---------- 结果 ---------- */
+      function showResult() {
+        closeCard();
+        var st = stats();
+        var acc = st.answered ? Math.round((st.correct / st.answered) * 100) + "%" : "—";
+        $("resultScope").textContent = round.title + " · 共 " + st.total + " 题";
+        $("statGrid").innerHTML =
+          '<div class="stat"><div class="n">' + st.answered + '</div><div class="l">已答</div></div>' +
+          '<div class="stat good"><div class="n">' + st.correct + '</div><div class="l">答对</div></div>' +
+          '<div class="stat bad"><div class="n">' + st.wrong + '</div><div class="l">答错</div></div>' +
+          '<div class="stat"><div class="n">' + acc + '</div><div class="l">正确率</div></div>';
+        var unanswered = st.total - st.answered;
+        $("resultNote").innerHTML = unanswered > 0
+          ? "还有 <strong>" + unanswered + " 题</strong>未答（正确率按已答计算）。"
+          : "本轮已全部答完。";
+
+        var wrongIdx = [];
+        round.states.forEach(function (s, i) { if (s.graded && !s.correct) wrongIdx.push(i); });
+
+        var acts = "";
+        if (unanswered > 0) acts += '<button type="button" class="btn-primary" id="continueBtn">继续答未答题</button>';
+        if (wrongIdx.length) acts += '<button type="button" class="btn-primary" id="retryWrongBtn">只刷本轮错题（' + wrongIdx.length + " 题）</button>";
+        acts += '<button type="button" class="btn-self" id="againBtn">再来一轮（同范围）</button>';
+        acts += '<button type="button" class="btn-self" id="backSetupBtn">返回设置</button>';
+        $("resultActions").innerHTML = acts;
+
+        if (wrongIdx.length) {
+          $("wrongWrap").innerHTML = '<div class="panel"><h2>本轮错题（点开回顾）</h2><div class="wronglist">' +
+            wrongIdx.map(function (i) {
+              var q = round.list[i];
+              return '<button type="button" class="wrongitem" data-idx="' + i + '">' +
+                '<span class="meta">第 ' + (i + 1) + " 题 · " + esc(CHAPTERS[q.c]) + " · " + TYPE_LABEL[q.t] +
+                (q.d ? " · 答案待核实" : "") + "</span>" + esc(q.s) +
+                '<span class="ans">正确答案：' + esc(answerText(q).length > 140
+                  ? answerText(q).slice(0, 140) + "…（点开看全文）" : answerText(q)) + "</span></button>";
+            }).join("") + "</div></div>";
+          Array.prototype.forEach.call(document.querySelectorAll(".wrongitem"), function (b) {
+            b.addEventListener("click", function () {
+              show("quiz");
+              gotoIdx(Number(b.dataset.idx));
+            });
+          });
+        } else {
+          $("wrongWrap").innerHTML = st.answered
+            ? '<div class="panel"><h2>本轮错题</h2><p style="margin:0;color:var(--dim)">已答题目全对，继续保持。</p></div>'
+            : "";
+        }
+
+        var cb = $("continueBtn");
+        if (cb) cb.addEventListener("click", function () {
+          var i = round.states.findIndex(function (s) { return !s.graded; });
+          show("quiz");
+          gotoIdx(i === -1 ? 0 : i);
+        });
+        var rw = $("retryWrongBtn");
+        if (rw) rw.addEventListener("click", function () {
+          var list = wrongIdx.map(function (i) { return round.list[i]; });
+          if (round.settingsSnapshot.order === "random") list = shuffled(list);
+          startRound(list, "本轮错题重刷");
+        });
+        $("againBtn").addEventListener("click", function () {
+          settings = JSON.parse(JSON.stringify(round.settingsSnapshot));
+          renderSetup();
+          startFromSettings();
+        });
+        $("backSetupBtn").addEventListener("click", function () {
+          settings = JSON.parse(JSON.stringify(round.settingsSnapshot));
+          renderSetup();
+          show("setup");
+        });
+        show("result");
+      }
+
+      /* ---------- 事件绑定 ---------- */
+      $("chapterChips").addEventListener("click", function (e) {
+        var b = e.target.closest("[data-chapter]");
+        if (!b || b.disabled) return;
+        settings.chapter = b.dataset.chapter;
+        renderSetup();
+      });
+      $("typeChips").addEventListener("click", function (e) {
+        var b = e.target.closest("[data-type]");
+        if (!b || b.disabled) return;
+        settings.type = b.dataset.type;
+        renderSetup();
+      });
+      $("orderSeg").addEventListener("click", function (e) {
+        var b = e.target.closest("[data-order]");
+        if (!b) return;
+        settings.order = b.dataset.order;
+        renderSetup();
+      });
+      $("countSeg").addEventListener("click", function (e) {
+        var b = e.target.closest("[data-count]");
+        if (!b) return;
+        settings.count = b.dataset.count;
+        renderSetup();
+      });
+      $("startBtn").addEventListener("click", startFromSettings);
+      $("prevBtn").addEventListener("click", function () { gotoIdx(round.idx - 1); });
+      $("nextBtn").addEventListener("click", function () { gotoIdx(round.idx + 1); });
+      $("cardBtn").addEventListener("click", openCard);
+      $("cardCloseBtn").addEventListener("click", closeCard);
+      $("cardResultBtn").addEventListener("click", showResult);
+      $("cardOverlay").addEventListener("click", function (e) { if (e.target === this) closeCard(); });
+      $("exitBtn").addEventListener("click", function () {
+        var touched = round.states.some(function (s) { return s.graded || s.revealed || s.selected.length || s.text; });
+        if (touched) $("exitOverlay").hidden = false;
+        else { renderSetup(); show("setup"); }
+      });
+      $("exitCancelBtn").addEventListener("click", function () { $("exitOverlay").hidden = true; });
+      $("exitConfirmBtn").addEventListener("click", function () {
+        $("exitOverlay").hidden = true;
+        round = null;
+        renderSetup();
+        show("setup");
+      });
+      $("exitOverlay").addEventListener("click", function (e) { if (e.target === this) this.hidden = true; });
+
+      document.addEventListener("keydown", function (e) {
+        if ($("quizView").hidden || !round) return;
+        if (!$("cardOverlay").hidden || !$("exitOverlay").hidden) {
+          if (e.key === "Escape") { closeCard(); $("exitOverlay").hidden = true; }
+          return;
+        }
+        var tag = (e.target && e.target.tagName) || "";
+        if (tag === "TEXTAREA" || tag === "INPUT") return;
+        var q = round.list[round.idx];
+        var s = round.states[round.idx];
+        if (e.key === "ArrowLeft") { gotoIdx(round.idx - 1); return; }
+        if (e.key === "ArrowRight") { gotoIdx(round.idx + 1); return; }
+        if (q.t === "choice" && !s.graded) {
+          var L = e.key.toUpperCase();
+          var i = LETTERS.indexOf(L);
+          if (i !== -1 && i < q.o.length) {
+            var at = s.selected.indexOf(L);
+            if (at === -1) s.selected.push(L); else s.selected.splice(at, 1);
+            renderQuestion();
+            return;
+          }
+        }
+        if (e.key === "Enter") {
+          var btn = $("submitBtn") || $("revealBtn") || $("goNextBtn") || $("finishBtn");
+          if (btn && !btn.disabled) { e.preventDefault(); btn.click(); }
+        }
+      });
+
+      renderSetup();
+    </script>
+  </body>
+</html>
